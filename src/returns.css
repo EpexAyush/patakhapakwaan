@@ -1,0 +1,39 @@
+/* Returns page only. Shared colours, type, header and footer come from style.css. */
+html { scroll-behavior: smooth; }
+.returns section { min-height: 0; }
+.returns h1 { display: block; font-size: clamp(46px, min(8vw, 17vh), 128px); }
+.returns .lead { max-width: 38ch; }
+
+.returns .top { display: grid; grid-template-columns: 1.5fr 1fr; gap: 5vw; align-items: center; padding-block: 130px 80px; background: var(--turmeric); overflow: hidden; overflow: clip; }
+.top > div:first-child { position: relative; z-index: 1; display: grid; gap: 24px; }
+.pack { position: relative; justify-self: center; width: min(100%, 270px, 34vh); }
+.pack::before { content: ''; position: absolute; left: 50%; top: 50%; width: 230%; aspect-ratio: 1; margin: -115% 0 0 -115%; background: #fbc27a; clip-path: var(--spark); }
+.pack img { position: relative; display: block; rotate: 7deg; }
+
+.returns .facts { background: var(--maroon); color: var(--cream); padding-block: 56px; }
+.facts dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px 5vw; }
+.facts dt { font: 800 clamp(38px, 4.8vw, 76px)/1 var(--display); letter-spacing: -.02em; color: var(--turmeric); }
+.facts dd { margin: 6px 0 0; max-width: 26ch; font-size: 19px; line-height: 1.4; }
+
+.returns .terms { background: var(--cream); padding-block: 40px 56px; }
+.terms article { display: grid; grid-template-columns: 1fr 1.5fr; gap: 12px 5vw; padding-block: 44px; }
+.terms article + article { border-top: 2px solid #ecd3a0; }
+.returns .terms h2 { font-size: clamp(34px, 3.7vw, 58px); line-height: 1; }
+.terms article div { display: grid; gap: 14px; max-width: 60ch; font-size: 19px; }
+
+.returns .help { background: var(--turmeric); padding-block: 80px 88px; display: grid; gap: 20px; scroll-margin-top: 40px; }
+.returns .help h2 { font-size: clamp(42px, 6.4vw, 96px); }
+.ways { display: flex; flex-wrap: wrap; gap: 24px 48px; margin-top: 12px; }
+.ways p { display: grid; justify-items: start; gap: 8px; }
+.ways span { font-weight: 600; }
+
+@media (max-width: 760px) {
+  .returns .top { grid-template-columns: 1fr; gap: 72px; padding-block: 124px 76px; }
+  .pack { width: 46vw; max-width: 220px; }
+  .pack::before { width: 200%; margin: -100% 0 0 -100%; }
+  .facts dl { grid-template-columns: 1fr; gap: 26px; }
+  .facts dd { max-width: none; }
+  .terms article { grid-template-columns: 1fr; padding-block: 34px; }
+  .ways .pill { padding-inline: 28px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

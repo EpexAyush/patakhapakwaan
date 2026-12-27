@@ -10,7 +10,8 @@
 | Words on the page | `index.html` |
 | About page, founder story | `about.html`, `src/about.css` |
 | Founder and co-founder photos | `founder.jpg`, `cofounder.webp`, `founder-mother.jpg` in `brand-source/`, then `npm run assets` |
-| Phone, email, address | `index.html` and `about.html` |
+| Return and refund terms | `returns.html` |
+| Phone, email, address | `index.html`, `about.html` and `returns.html` |
 | Colours and layout | `src/style.css` |
 | 3D movement | `choreograph()` in `src/scene.js` |
 | How each snack moves in its own scene | `src/formations.js` |
