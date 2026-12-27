@@ -11,7 +11,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rupees = (n) => '₹' + n.toLocaleString('en-IN');
 
 /* ---------- page: one section per snack, then the shop grid ---------- */
-const packOf = (p) => (p.pack ? `/assets/packs/${p.id}-cut.webp` : `/assets/${p.photo ?? p.id}-cut.webp`);
+const packOf = (p, width = 340) => `/assets/shelf/${p.id}-${width}.webp`;
 const shelf = { saloni: '#4a1508', chuda: '#14699c' };
 const buy = (p) => `<strong>${p.price == null ? 'Ask for price' : rupees(p.price)}</strong> <span>${p.weight}</span>`;
 $('#finale').insertAdjacentHTML('beforebegin', range.map((p, i) => `
@@ -25,7 +25,7 @@ $('#finale').insertAdjacentHTML('beforebegin', range.map((p, i) => `
     </div>
   </section>`).join(''));
 $('#grid').innerHTML = products.map((p) => `
-  <li><div class="shelf" style="--bg:${p.bg ?? shelf[p.id]}"><img loading="lazy" src="${packOf(p)}" alt="" width="460" height="716"></div>
+  <li><div class="shelf" style="--bg:${p.bg ?? shelf[p.id]}"><img loading="lazy" src="${packOf(p, 460)}" srcset="${packOf(p)} 340w, ${packOf(p, 460)} 460w" sizes="(max-width: 599px) and (max-aspect-ratio: 1/1) 30vw, 210px" alt="" width="460" height="716"></div>
     <h3>${p.name}</h3>
     <p>${[p.price == null ? 'Ask for price' : rupees(p.price), p.weight].filter(Boolean).join(', ')}</p>
     <span class="cta" data-buy="${p.id}"></span></li>`).join('');
@@ -105,6 +105,14 @@ catch (err) { console.warn('3D is not available, showing photos.', err); showPho
 
 if (import.meta.env.DEV) window.__stage = scene; // for testing from the console
 
+// Once the 3D has what it needs, fetch the shop photos ahead of time, a few at a time.
+scene?.whenIdle(async () => {
+  for (const img of document.querySelectorAll('#grid img')) {
+    img.loading = 'eager';
+    if (!img.complete) await Promise.race([new Promise((ok) => img.addEventListener('load', ok, { once: true })), new Promise((ok) => setTimeout(ok, 1500))]);
+  }
+});
+
 /* ---------- scrolling ---------- */
 const lenis = calm ? null : new Lenis({ lerp: 0.1, anchors: true });
 const stops = [...document.querySelectorAll('[data-stop]')];
@@ -146,5 +154,6 @@ gsap.ticker.add((time) => {
   if (!scene) return;
   const y = scrollY;
   copies.forEach((c, i) => { if (!c) return; const d = (y - anchors[i]) / innerHeight; c.style.opacity = d > 0 ? 1 - clamp((d - 0.2) / 0.25) : 1 - clamp((-d - 0.35) / 0.25); });
+  scene.hold(y > shopTop - innerHeight);
   if (y < shopTop) scene.render(storyTime(y), time); // the shop covers the stage
 });

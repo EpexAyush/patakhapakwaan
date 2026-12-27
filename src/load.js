@@ -29,10 +29,12 @@ export async function unpack(blob) {
 
 export function createQueue(start) {
   const waiting = [];
-  let busy = 0, now = start, lanes = 2; // the opening pouch gets the whole connection to itself first
+  let busy = 0, held = false, idle = null, now = start, lanes = 2; // the opening pouch gets the whole connection to itself first
   // How soon a picture is needed: pictures ahead of the visitor beat the ones already passed.
   const wait = (job) => Math.min(...job.stops.map((s) => (s >= now ? s - now : (now - s) * 1.5)));
   function next() {
+    if (held) return;
+    if (!busy && !waiting.length && lanes > 2) { idle?.(); idle = null; }
     while (busy < lanes && waiting.length) {
       let best = 0;
       for (let i = 1; i < waiting.length; i++) if (wait(waiting[i]) < wait(waiting[best])) best = i;
@@ -47,6 +49,9 @@ export function createQueue(start) {
     picture: (url, stops) => new Promise((done) => { waiting.push({ url, stops, done, tries: 0 }); queueMicrotask(next); }),
     at(t) { now = t; },
     open() { lanes = 6; next(); },
+    // Pauses 3D downloads while the shop is on screen, so its photos get the whole connection.
+    hold(on) { if (on !== held) { held = on; next(); } },
+    whenIdle(run) { idle = run; next(); },
   };
 }
 

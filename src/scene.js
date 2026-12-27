@@ -436,5 +436,5 @@ export function createScene(canvas, { calm, start = 0, onLost }) {
     drawSnacks(t, time);
     renderer.render(scene, camera);
   }
-  return { render, fit };
+  return { render, fit, hold: queue.hold, whenIdle: queue.whenIdle };
 }
