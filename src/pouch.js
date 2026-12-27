@@ -46,32 +46,13 @@ function pouchGeometry({ aspect, edges }) {
 
 // Pouches for the newer snacks share one body. Their pictures load only when they are about to appear.
 let body;
-export function createPack(id, loader, anisotropy, renderer) {
-  body ??= pouchGeometry(shapes.chuda);
-  const mats = [0, 1].map(() => new THREE.MeshPhysicalMaterial({ roughness: 0.48, clearcoat: 0.25, clearcoatRoughness: 0.45, envMapIntensity: 0.5 }));
-  const mesh = new THREE.Mesh(body, mats);
-  mesh.visible = false;
-  let asked = false, loaded = 0;
-  mesh.userData.load = () => {
-    if (asked) return;
-    asked = true;
-    ['front', 'back'].forEach((s, i) => loader.load(`/assets/packs/${id}-${s}.webp`, (map) => {
-      map.colorSpace = THREE.SRGBColorSpace;
-      map.anisotropy = anisotropy;
-      renderer.initTexture(map);
-      mats[i].map = map; mats[i].needsUpdate = true;
-      mesh.userData.ready = ++loaded === 2;
-    }));
-  };
-  return mesh;
-}
+export const createPack = (id) => pouch(body ??= pouchGeometry(shapes.chuda), `/assets/packs/${id}`);
+export const createPouch = (name) => pouch(pouchGeometry(shapes[name]), `/assets/${name === 'chuda' ? 'chivda-pouch' : name}`);
 
-export function createPouch(name, loader, anisotropy) {
-  const mats = ['front', 'back'].map((s) => {
-    const map = loader.load(`/assets/${name}-${s}.webp`);
-    map.colorSpace = THREE.SRGBColorSpace;
-    map.anisotropy = anisotropy;
-    return new THREE.MeshPhysicalMaterial({ map, roughness: 0.48, clearcoat: 0.25, clearcoatRoughness: 0.45, envMapIntensity: 0.5 });
-  });
-  return new THREE.Mesh(pouchGeometry(shapes[name]), mats);
+function pouch(geometry, path) {
+  const maps = [0, 1].map(() => { const map = new THREE.Texture(); map.colorSpace = THREE.SRGBColorSpace; return map; });
+  const mesh = new THREE.Mesh(geometry, maps.map((map) => new THREE.MeshPhysicalMaterial({ map, roughness: 0.48, clearcoat: 0.25, clearcoatRoughness: 0.45, envMapIntensity: 0.5 })));
+  mesh.visible = false; // until its pictures are in
+  Object.assign(mesh.userData, { maps, urls: [`${path}-front.webp`, `${path}-back.webp`] });
+  return mesh;
 }

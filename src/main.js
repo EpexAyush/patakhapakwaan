@@ -2,13 +2,16 @@ import gsap from 'gsap';
 import Lenis from 'lenis';
 import { shop, products, range } from './config.js';
 import { createScene } from './scene.js';
+import { healImages } from './load.js';
+
+healImages();
 
 const $ = (s) => document.querySelector(s);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rupees = (n) => '₹' + n.toLocaleString('en-IN');
 
 /* ---------- page: one section per snack, then the shop grid ---------- */
-const packOf = (p) => (p.pack ? `/assets/packs/${p.id}-cut.webp` : `/assets/${p.id}-cut.webp`);
+const packOf = (p) => (p.pack ? `/assets/packs/${p.id}-cut.webp` : `/assets/${p.photo ?? p.id}-cut.webp`);
 const shelf = { saloni: '#4a1508', chuda: '#14699c' };
 const buy = (p) => `<strong>${p.price == null ? 'Ask for price' : rupees(p.price)}</strong> <span>${p.weight}</span>`;
 $('#finale').insertAdjacentHTML('beforebegin', range.map((p, i) => `
@@ -89,8 +92,16 @@ if (location.hash === '#cart') { cart.showModal(); history.replaceState(null, ''
 
 /* ---------- 3D stage ---------- */
 let scene = null;
-try { scene = createScene($('#stage'), { calm }); }
-catch (err) { console.warn('3D is not available, showing photos.', err); document.documentElement.classList.add('no-3d'); }
+const linked = [...document.querySelectorAll('[data-stop]')].findIndex((s) => s.id && '#' + s.id === location.hash);
+function showPhotos() { // plain photos instead of 3D
+  const here = scene && scrollY > innerHeight && stops[Math.min(stops.length - 2, Math.round(storyTime(scrollY)))];
+  scene = null;
+  document.documentElement.classList.add('no-3d');
+  if (here && scrollY < shopTop) here.scrollIntoView(); // the page just got shorter: stay on the same snack
+  document.querySelectorAll('.copy').forEach((c) => (c.style.opacity = ''));
+}
+try { scene = createScene($('#stage'), { calm, start: Math.max(0, linked), onLost: showPhotos }); }
+catch (err) { console.warn('3D is not available, showing photos.', err); showPhotos(); }
 
 if (import.meta.env.DEV) window.__stage = scene; // for testing from the console
 
@@ -98,13 +109,21 @@ if (import.meta.env.DEV) window.__stage = scene; // for testing from the console
 const lenis = calm ? null : new Lenis({ lerp: 0.1, anchors: true });
 const stops = [...document.querySelectorAll('[data-stop]')];
 const copies = stops.map((s) => s.querySelector('.copy'));
-let anchors = [];
+let anchors = [], shopTop = Infinity;
+const nav = $('header nav'), headline = $('h1 span:last-child'), intro = $('.hero .lead');
 const measure = () => {
-  const vh = innerHeight, y = scrollY;
+  // The stage keeps its height while a phone's address bar slides, so the story does not jump.
+  const vh = $('#stage').clientHeight || innerHeight, y = scrollY;
   anchors = stops.map((s, i) => {
     const r = s.getBoundingClientRect(), top = r.top + y;
     return i === 0 ? 0 : i === stops.length - 1 ? top : top + (r.height - vh) / 2;
   });
+  shopTop = $('#shop').getBoundingClientRect().top + y;
+  const ceiling = nav.getBoundingClientRect().bottom + 6;
+  scene?.fit(stops.map((s, i) => {
+    if (i === 0) return [headline.getBoundingClientRect().bottom + y, intro.getBoundingClientRect().top + y - 6];
+    return copies[i] && [ceiling, copies[i].getBoundingClientRect().top + y - anchors[i] - 6];
+  }));
 };
 const clamp = gsap.utils.clamp(0, 1);
 // Scroll position -> story time: one whole number per stop, in page order.
@@ -127,5 +146,5 @@ gsap.ticker.add((time) => {
   if (!scene) return;
   const y = scrollY;
   copies.forEach((c, i) => { if (!c) return; const d = (y - anchors[i]) / innerHeight; c.style.opacity = d > 0 ? 1 - clamp((d - 0.2) / 0.25) : 1 - clamp((-d - 0.35) / 0.25); });
-  scene.render(storyTime(y), time);
+  if (y < shopTop) scene.render(storyTime(y), time); // the shop covers the stage
 });

@@ -9,7 +9,7 @@
 | Products, names, prices, weights, WhatsApp, FSSAI | `src/config.js` |
 | Words on the page | `index.html` |
 | About page, founder story | `about.html`, `src/about.css` |
-| Founder photo | `brand-source/founder.jpg`, `brand-source/founder-mother.jpg`, then `npm run assets` |
+| Founder and co-founder photos | `founder.jpg`, `cofounder.webp`, `founder-mother.jpg` in `brand-source/`, then `npm run assets` |
 | Phone, email, address | `index.html` and `about.html` |
 | Colours and layout | `src/style.css` |
 | 3D movement | `choreograph()` in `src/scene.js` |

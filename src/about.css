@@ -1,21 +1,23 @@
 /* About page only. Shared colours, type, header and footer come from style.css. */
-.about h1 { display: block; font-size: clamp(42px, min(6.6vw, 13vh), 116px); }
+.about h1 { position: relative; z-index: 1; display: block; font-size: clamp(42px, min(6.6vw, 13vh), 116px); }
 .about section { padding-block: 120px; }
 
-.founder { display: grid; grid-template-columns: 1.15fr 1fr; gap: 5vw; align-items: center; background: var(--turmeric); overflow: clip; }
-.founder figure { display: grid; gap: 26px; justify-items: center; text-align: center; }
-.portrait { position: relative; width: min(100%, 400px, 46svh); }
-.portrait::before {
-  content: ''; position: absolute; left: 50%; top: 50%; width: 178%; aspect-ratio: 1; margin: -89% 0 0 -89%; background: #fbc27a;
+.founder { display: grid; grid-template-columns: 1fr 1.25fr; gap: 5vw; align-items: center; background: var(--turmeric); overflow: hidden; overflow: clip; }
+.people { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(16px, 2.4vw, 40px); width: 100%; max-width: 760px; justify-self: center; }
+.founder figure { position: relative; display: grid; gap: 24px; justify-items: center; align-content: start; text-align: center; }
+.portrait { width: min(100%, 360px, 46vh); }
+.people::before {
+  content: ''; position: absolute; left: 50%; top: 42%; width: 128%; aspect-ratio: 1; margin: -64% 0 0 -64%; background: #fbc27a;
   clip-path: polygon(98.0% 50.0%,87.3% 57.4%,93.9% 68.2%,81.6% 71.1%,84.6% 84.6%,71.1% 81.6%,67.8% 93.1%,57.4% 87.3%,50.0% 99.7%,42.6% 87.3%,32.4% 92.6%,28.9% 81.6%,14.6% 85.4%,18.4% 71.1%,7.4% 67.6%,12.7% 57.4%,0.2% 50.0%,12.7% 42.6%,7.0% 32.2%,18.4% 28.9%,15.3% 15.3%,28.9% 18.4%,31.9% 6.2%,42.6% 12.7%,50.0% 1.9%,57.4% 12.7%,68.5% 5.3%,71.1% 18.4%,83.3% 16.7%,81.6% 28.9%,95.6% 31.1%,87.3% 42.6%); animation: turn 90s linear infinite, pop .8s cubic-bezier(.2, 1.4, .4, 1) backwards;
 }
-.portrait img { position: relative; display: block; border-radius: 26px; border: 8px solid var(--cream); rotate: 2deg; animation: pop .7s .12s cubic-bezier(.2, 1.4, .4, 1) backwards; }
+.portrait img { position: relative; display: block; border-radius: 26px; border: 8px solid var(--cream); rotate: -2deg; animation: pop .7s .12s cubic-bezier(.2, 1.4, .4, 1) backwards; }
+.founder figure + figure img { rotate: 2deg; animation-delay: .24s; }
 .founder figcaption { position: relative; font-size: 18px; }
-.founder figcaption strong { display: block; font-size: clamp(24px, 2.3vw, 34px); line-height: 1.1; }
+.founder figcaption strong { display: block; font-size: clamp(19px, 1.9vw, 28px); line-height: 1.12; text-wrap: balance; }
 @keyframes turn { to { rotate: 360deg; } }
 @keyframes pop { from { scale: .5; } }
 
-.story { background: var(--cream); min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 5vw; align-items: center; overflow: clip; }
+.story { background: var(--cream); min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 5vw; align-items: center; overflow: hidden; overflow: clip; }
 .words { display: grid; gap: 26px; }
 .together { display: block; width: 100%; border-radius: 26px; rotate: -2deg; box-shadow: 0 0 0 8px #fff, 18px 20px 0 8px var(--turmeric); }
 .story .open { font: 700 clamp(30px, 3.7vw, 60px)/1.1 var(--display); letter-spacing: -.015em; text-wrap: balance; }
@@ -26,8 +28,8 @@
 .thought .lead { max-width: 46ch; }
 blockquote { font: 800 clamp(36px, min(6.2vw, 11vh), 104px)/1 var(--display); letter-spacing: -.02em; text-wrap: balance; color: var(--turmeric); }
 
-.born { min-height: 170svh; }
-.born .copy { position: sticky; top: 0; min-height: 100svh; margin-left: auto; width: 45%; display: grid; align-content: center; gap: 20px; }
+.born { min-height: 170vh; min-height: 170svh; }
+.born .copy { position: sticky; top: 0; min-height: 100vh; min-height: 100svh; margin-left: auto; width: 45%; display: grid; align-content: center; gap: 20px; }
 .about .born { padding-block: 0; }
 /* keeps drifting snacks from cluttering the words */
 .born .copy::before { content: ''; position: absolute; z-index: -1; inset: 12% -4%; background: var(--turmeric); opacity: .88; filter: blur(34px); }
@@ -42,13 +44,15 @@ blockquote { font: 800 clamp(36px, min(6.2vw, 11vh), 104px)/1 var(--display); le
 .contact dd { margin: 0; font: 700 clamp(22px, 2.1vw, 32px)/1.2 var(--display); }
 .contact div:last-child dd { max-width: 18ch; }
 .contact a { text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.contact dd a { display: inline-block; padding: 7px 0; }
 .contact a:hover { color: var(--chilli); }
 
 @media (max-aspect-ratio: 1/1) {
   .about section { padding-block: 76px; }
   .founder { grid-template-columns: 1fr; gap: 58px; }
   .about .founder { padding-top: 122px; min-height: 0; }
-  .portrait { width: min(64vw, 400px); }
+  .founder figure { gap: 18px; }
+  .founder figcaption { font-size: 16px; }
   .story { grid-template-columns: 1fr; gap: 44px; }
   .together { width: calc(100% - 26px); margin: 0 auto 14px 6px; }
   .thought { min-height: 80svh; }
@@ -59,4 +63,23 @@ blockquote { font: 800 clamp(36px, min(6.2vw, 11vh), 104px)/1 var(--display); le
 }
 .no-3d .born, .no-3d .born .copy { min-height: 0; }
 .no-3d .about .born { display: flex; flex-wrap: wrap; align-items: center; padding-block: 76px; }
-@media (prefers-reduced-motion: reduce) { .portrait::before, .portrait img, .heart { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .people::before, .portrait img, .heart { animation: none; } }
+@media (max-aspect-ratio: 1/1) and (max-height: 720px) {
+  .about h1 { font-size: clamp(34px, 10.5vw, 60px); }
+  .born .copy { gap: 6px; padding-bottom: 16px; }
+  .born h2 { font-size: clamp(32px, min(9.5vw, 7.5vh), 56px); }
+  .born p { font-size: 16px; line-height: 1.38; }
+}
+@media (min-aspect-ratio: 1/1) and (max-height: 500px) {
+  .about section { padding-block: 72px 40px; }
+  .about .born { padding-block: 0; }
+  .about h1 { font-size: clamp(32px, 5.6vw, 54px); }
+  .founder figure { gap: 14px; }
+  .portrait { width: min(100%, 150px); }
+  .founder figcaption, .founder figcaption strong { font-size: 18px; }
+  .thought { gap: 18px; }
+  .story .open { font-size: clamp(24px, 3.2vw, 32px); }
+  .born .copy { width: 46%; gap: 8px; padding-top: 56px; }
+  .born h2 { font-size: clamp(28px, 4.2vw, 38px); }
+  .born p { font-size: 15px; line-height: 1.35; }
+}

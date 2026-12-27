@@ -14,7 +14,7 @@ export const shop = {
 // fit: size of one piece compared with the whole formation.
 export const products = [
   { id: 'saloni', name: 'Saloni Mix', weight: '200 g', price: 120 },
-  { id: 'chuda', name: 'Chuda', weight: '250 g', price: 120 },
+  { id: 'chuda', photo: 'chivda-pouch', name: 'Chivda', weight: '250 g', price: 120 },
 
   { id: 'gujiya', name: 'Gujiya', weight: '', price: null, bg: '#8e1f55', ink: '#fff3d9',
     text: 'Hand-crimped half moons, fried till golden.', show: 'mandala', pieces: ['gujiya'], pack: { base: '#f6bccb', ink: '#7d1748', accent: '#c2255c', pill: 'Hand-Crimped Half Moons' }, fit: 0.4 },

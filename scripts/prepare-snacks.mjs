@@ -66,5 +66,5 @@ await Promise.all([
   ...Object.entries(photos).map(([id, [f, left, top, s]]) =>
     sharp(`brand-source/snacks/${f}.jpg`).extract({ left, top, width: s, height: s }).resize(480, 480).modulate({ brightness: 1.08, saturation: 1.08 }).webp({ quality: 80 }).toFile(`public/assets/products/${id}.webp`)),
   ...['saloni', 'chuda'].map((id) =>
-    sharp(`public/assets/${id}-cut.webp`).resize(480, 440, { fit: 'contain', background: '#ffd05e' }).extend({ top: 20, bottom: 20, background: '#ffd05e' }).flatten({ background: '#ffd05e' }).webp({ quality: 80 }).toFile(`public/assets/products/${id}.webp`)),
+    sharp(`public/assets/${id === 'chuda' ? 'chivda-pouch' : id}-cut.webp`).resize(480, 440, { fit: 'contain', background: '#ffd05e' }).extend({ top: 20, bottom: 20, background: '#ffd05e' }).flatten({ background: '#ffd05e' }).webp({ quality: 80 }).toFile(`public/assets/products/${id}.webp`)),
 ]);

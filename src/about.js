@@ -2,6 +2,9 @@ import gsap from 'gsap';
 import Lenis from 'lenis';
 import { shop, products, range } from './config.js';
 import { createScene } from './scene.js';
+import { healImages } from './load.js';
+
+healImages();
 
 const $ = (s) => document.querySelector(s);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -13,11 +16,22 @@ try { // same cart as the shop page
 if (shop.fssai) { $('#fssai').textContent = 'FSSAI Lic. No. ' + shop.fssai; $('#fssai').hidden = false; }
 
 let scene = null;
-try { scene = createScene($('#stage'), { calm }); }
-catch (err) { console.warn('3D is not available, showing photos.', err); document.documentElement.classList.add('no-3d'); }
+function showPhotos() { scene = null; document.documentElement.classList.add('no-3d'); $('#born .copy').style.opacity = ''; }
+try { scene = createScene($('#stage'), { calm, start: 4 + range.length, onLost: showPhotos }); }
+catch (err) { console.warn('3D is not available, showing photos.', err); showPhotos(); }
 
 const lenis = calm ? null : new Lenis({ lerp: 0.1, anchors: true });
 const born = $('#born'), copy = $('#born .copy'), end = 4 + range.length; // the line-up of pouches in scene.js
+// Tell the stage how much room there is above the words.
+const words = $('#born .lead');
+const measure = () => {
+  const rows = [];
+  rows[end] = [$('header nav').getBoundingClientRect().bottom + 6, words.getBoundingClientRect().top - copy.getBoundingClientRect().top - 6];
+  scene?.fit(rows);
+};
+new ResizeObserver(measure).observe(document.body);
+addEventListener('resize', measure);
+measure();
 gsap.ticker.lagSmoothing(0);
 gsap.ticker.add((time) => {
   lenis?.raf(time * 1000);

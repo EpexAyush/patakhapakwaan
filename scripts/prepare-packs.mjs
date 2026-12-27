@@ -14,7 +14,7 @@ const font = async (f) => { const b = await decompress(await readFile('node_modu
 const [bold, plain] = await Promise.all([font('baloo-2/files/baloo-2-latin-800-normal.woff2'), font('mukta/files/mukta-latin-600-normal.woff2')]);
 
 /* ---------- blank pouch: keep the shading, remove the printing ---------- */
-const { data, info: { width: w, height: h } } = await sharp('public/assets/chuda-front.webp').removeAlpha().raw().toBuffer({ resolveWithObject: true });
+const { data, info: { width: w, height: h } } = await sharp('public/assets/chivda-pouch-front.webp').removeAlpha().raw().toBuffer({ resolveWithObject: true });
 const light = new Float32Array(w * h), keep = new Float32Array(w * h);
 const printed = [[118, 635, 620, 885], [255, 160, 465, 330], [640, 172, 692, 226], [545, 925, 662, 1012]]; // pill + window, bowl, veg mark, price
 const edgeAt = (y) => { const e = edges[Math.round((y / (h - 1)) * (edges.length - 1))]; return [Math.ceil(e[0] * w) + 5, Math.floor(e[1] * w) - 6]; };
