@@ -87,13 +87,16 @@ h1 span { font-size: clamp(38px, 6.5vw, 118px); align-self: center; }
 
 .shop { background: var(--cream); padding-block: 136px 88px; }
 .shop h2 { font-size: clamp(48px, 7vw, 96px); margin-bottom: 28px; }
-#grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 36px 22px; }
-#grid li { display: grid; align-content: start; gap: 2px; }
+.grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 36px 22px; }
+.grid li { display: grid; align-content: start; gap: 2px; }
 .shelf { position: relative; aspect-ratio: 1 / 1.16; border-radius: 22px; margin-bottom: 12px; background: var(--bg); display: grid; place-items: center; }
 .shelf img { position: absolute; inset: 0; margin: auto; height: 86%; width: auto; transition: transform .35s cubic-bezier(.2, 1.4, .4, 1); }
-#grid li:hover .shelf img { transform: rotate(-3deg) scale(1.04); }
+.grid li:hover .shelf img { transform: rotate(-3deg) scale(1.04); }
 h3 { font: 700 26px/1.1 var(--display); }
-#grid .cta { margin-top: 8px; }
+.card { display: block; text-decoration: none; }
+.card:focus-visible { border-radius: 22px; }
+.card:hover h3 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.grid .cta { margin-top: 8px; }
 
 dialog { position: fixed; inset: 0 0 0 auto; width: min(460px, 100vw); height: 100vh; height: 100dvh; max-width: none; max-height: none; border: 0; padding: 0; background: var(--cream); color: var(--maroon); }
 dialog::backdrop { background: #2a0b03a6; }
@@ -139,8 +142,8 @@ footer div { flex: 1 1 300px; display: grid; gap: 8px; max-width: 62ch; }
   .snack h2 { font-size: clamp(40px, min(13vw, 9vh), 100px); }
   .finale { align-items: flex-end; }
   .finale .copy { width: 100%; }
-  #grid { grid-template-columns: 1fr 1fr; gap: 28px 14px; }
-  #grid .pill { padding-inline: 16px; width: 100%; }
+  .grid { grid-template-columns: 1fr 1fr; gap: 28px 14px; }
+  .grid .pill { padding-inline: 16px; width: 100%; }
   h3 { font-size: 22px; }
 }
 @media (max-width: 560px) { nav .extra { display: none; } }
@@ -157,7 +160,7 @@ footer div { flex: 1 1 300px; display: grid; gap: 8px; max-width: 62ch; }
 @media (prefers-reduced-motion: reduce) { dialog[open] { animation: none; } .shelf img { transition: none; } }
 .no-3d .item { flex-wrap: wrap; }
 /* Tablets held upright: three products across. */
-@media (max-aspect-ratio: 1/1) and (min-width: 600px) { #grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-aspect-ratio: 1/1) and (min-width: 600px) { .grid { grid-template-columns: repeat(3, 1fr); } }
 /* Small phones */
 @media (max-aspect-ratio: 1/1) and (max-height: 640px) {
   .hero { padding-top: 96px; padding-bottom: 20px; }

@@ -8,6 +8,7 @@
 | --- | --- |
 | Products, names, prices, weights, WhatsApp, FSSAI | `src/config.js` |
 | Words on the page | `index.html` |
+| Snack pages (one per snack, made automatically) | words and prices in `src/config.js`, layout in `src/snack.js` and `src/snack.css` |
 | About page, founder story | `about.html`, `src/about.css` |
 | Founder and co-founder photos | `founder.jpg`, `cofounder.webp`, `founder-mother.jpg` in `brand-source/`, then `npm run assets` |
 | Return and refund terms | `returns.html` |

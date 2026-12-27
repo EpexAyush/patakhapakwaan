@@ -66,7 +66,7 @@
 
     <section id="shop" class="shop">
       <h2>All snacks</h2>
-      <ul id="grid"></ul>
+      <ul id="grid" class="grid"></ul>
     </section>
   </main>
 
@@ -84,20 +84,6 @@
       <p id="fssai" hidden></p>
     </div>
   </footer>
-
-  <dialog id="cart" aria-labelledby="cart-title" data-lenis-prevent>
-    <form id="order-form">
-      <div class="bar"><h2 id="cart-title">Your cart</h2><button type="button" class="x" id="close-cart" aria-label="Close cart">×</button></div>
-      <div id="lines"></div>
-      <div class="sum">
-        <p class="total"><span>Total</span> <output id="total"></output></p>
-        <p id="note"></p>
-        <button class="pill" id="send" type="submit"></button>
-        <p id="status" role="status"></p>
-      </div>
-    </form>
-  </dialog>
-  <p id="said" class="sr" role="status"></p>
 
   <script type="module" src="/src/main.js"></script>
 </body>

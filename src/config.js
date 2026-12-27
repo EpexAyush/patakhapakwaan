@@ -13,8 +13,10 @@ export const shop = {
 // pack: pouch design colours and the line in the pill (run npm run assets after changing).
 // fit: size of one piece compared with the whole formation.
 export const products = [
-  { id: 'saloni', name: 'Saloni Mix', weight: '200 g', price: 120 },
-  { id: 'chuda', photo: 'chivda-pouch', name: 'Chivda', weight: '250 g', price: 120 },
+  { id: 'saloni', name: 'Saloni Mix', weight: '200 g', price: 120, bg: '#4a1508', ink: '#fff3d9',
+    text: 'A premium spiced mix with a bit of everything in each handful.', parts: ['Peanuts', 'Sev', 'Chana dal', 'Spices'] },
+  { id: 'chuda', photo: 'chivda-pouch', name: 'Chivda', weight: '250 g', price: 120, bg: '#14699c', ink: '#ffffff',
+    text: 'Light, crisp poha made with ghee, then loaded with dry fruits.', parts: ['Poha', 'Ghee', 'Dry fruits', 'Almonds'] },
 
   { id: 'gujiya', name: 'Gujiya', weight: '', price: null, bg: '#8e1f55', ink: '#fff3d9',
     text: 'Hand-crimped half moons, fried till golden.', show: 'mandala', pieces: ['gujiya'], pack: { base: '#f6bccb', ink: '#7d1748', accent: '#c2255c', pill: 'Hand-Crimped Half Moons' }, fit: 0.4 },
@@ -51,5 +53,7 @@ export const products = [
     text: 'The spicy one, with whole dried chillies.', parts: ['Cornflakes', 'Sabudana', 'Peanuts', 'Dried chilli'],
     show: 'pop', pieces: ['cornflake', 'chilli', 'sabudana', 'cornflake', 'redPeanut', 'sabudana', 'leaf', 'poha'], pack: { base: '#c81f1a', ink: '#ffe9b8', accent: '#6d0d0a', pill: 'Hot Chilli Mix' }, fit: 0.28 },
 ];
+// Every snack has its own page, for example /snacks/dry-fruit-laddoo.html
+export const slug = (p) => p.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 // The snacks that get their own scrolling 3D scene, in page order.
 export const range = products.filter((p) => p.show);

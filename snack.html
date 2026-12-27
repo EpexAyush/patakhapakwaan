@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Snack | Patakha Pakwaan</title>
+  <!-- snack details: vite.config.js fills these in for each snack -->
+  <meta name="theme-color" content="#fff3d9">
+  <link rel="icon" href="/assets/favicon.png">
+  <link rel="stylesheet" href="/src/style.css">
+  <link rel="stylesheet" href="/src/snack.css">
+</head>
+<body class="snack-page">
+  <header>
+    <a href="/" class="home" aria-label="Patakha Pakwaan, home"><img src="/assets/logo.webp" alt="" width="876" height="791"></a>
+    <nav aria-label="Main">
+      <a href="/#saloni" class="extra">Snacks</a>
+      <a href="/#shop">Shop all</a>
+      <a href="/about.html">About</a>
+      <button type="button" class="pill" id="open-cart" aria-haspopup="dialog">Cart <b id="cart-count" aria-label="items in cart">0</b></button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="product" id="product"></section>
+    <section class="more">
+      <h2>More snacks</h2>
+      <ul class="grid" id="more"></ul>
+      <p><a class="pill" href="/#shop">See all snacks</a></p>
+    </section>
+  </main>
+
+  <footer>
+    <img src="/assets/logo.webp" alt="Patakha Pakwaan" width="876" height="791" loading="lazy">
+    <div>
+      <address>
+        <a href="tel:+919691734301">+919691734301</a>
+        <a href="mailto:Patakhapakwaan@gmail.com">Patakhapakwaan@gmail.com</a>
+        <span>Dindori, Madhya Pradesh, India 484001</span>
+        <a href="/returns.html">Returns and refunds</a>
+      </address>
+      <p>Manufactured and marketed by Patakha Pakwaan Foods.</p>
+      <p>Best before 6 months from packaging. Store in a cool, dry place. MRP inclusive of all taxes.</p>
+      <p id="fssai" hidden></p>
+    </div>
+  </footer>
+
+  <div class="quick" id="quick" inert></div>
+
+  <script type="module" src="/src/snack.js"></script>
+</body>
+</html>

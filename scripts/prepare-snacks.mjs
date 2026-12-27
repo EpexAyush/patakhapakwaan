@@ -54,7 +54,7 @@ await Promise.all(Object.entries(cuts).map(async ([name, c]) => {
 await writeFile('src/snack-shapes.json', JSON.stringify(shapes));
 console.log('snacks:', Object.keys(shapes).join(', '));
 
-/* ---------- square product photos for the shop grid and the cart ---------- */
+/* ---------- square photos of the real snacks for the snack pages ---------- */
 const photos = {
   gujiya: [21, 290, 0, 860], laddoo: [11, 150, 0, 860], thekua: [12, 40, 200, 780], spiral: [19, 0, 560, 700],
   moon: [8, 60, 190, 740], namakpare: [25, 560, 560, 420], papdi: [20, 110, 940, 430], banana: [18, 120, 90, 560],
@@ -62,9 +62,5 @@ const photos = {
   sevmix: [17, 440, 60, 600], chivda: [22, 350, 250, 800],
 };
 await mkdir('public/assets/products', { recursive: true });
-await Promise.all([
-  ...Object.entries(photos).map(([id, [f, left, top, s]]) =>
-    sharp(`brand-source/snacks/${f}.jpg`).extract({ left, top, width: s, height: s }).resize(480, 480).modulate({ brightness: 1.08, saturation: 1.08 }).webp({ quality: 80 }).toFile(`public/assets/products/${id}.webp`)),
-  ...['saloni', 'chuda'].map((id) =>
-    sharp(`public/assets/${id === 'chuda' ? 'chivda-pouch' : id}-cut.webp`).resize(480, 440, { fit: 'contain', background: '#ffd05e' }).extend({ top: 20, bottom: 20, background: '#ffd05e' }).flatten({ background: '#ffd05e' }).webp({ quality: 80 }).toFile(`public/assets/products/${id}.webp`)),
-]);
+await Promise.all(Object.entries(photos).map(([id, [f, left, top, s]]) =>
+  sharp(`brand-source/snacks/${f}.jpg`).extract({ left, top, width: s, height: s }).resize(860, 860, { withoutEnlargement: true }).modulate({ brightness: 1.08, saturation: 1.08 }).webp({ quality: 80 }).toFile(`public/assets/products/${id}.webp`)));
