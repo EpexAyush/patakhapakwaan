@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Patakha Pakwaan</title>
+  <meta name="description" content="Namkeen, mithai and crunchy mixes from Patakha Pakwaan. Taste ka Patakha, Har Bite Mein Mazaa!">
+  <meta name="theme-color" content="#f8ae2b">
+  <link rel="icon" href="/assets/favicon.png">
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <canvas id="stage" aria-hidden="true"></canvas>
+
+  <header>
+    <a href="#top" class="home" aria-label="Patakha Pakwaan, back to top"><img src="/assets/logo.webp" alt="" width="876" height="791"></a>
+    <nav aria-label="Main">
+      <a href="#saloni" class="extra">Snacks</a>
+      <a href="#shop">Shop all</a>
+      <a href="/about.html">About</a>
+      <button type="button" class="pill" id="open-cart" aria-haspopup="dialog">Cart <b id="cart-count" aria-label="items in cart">0</b></button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="top" class="hero" data-stop>
+      <h1><span>Taste ka Patakha,</span> <span>Har Bite Mein Mazaa!</span></h1>
+      <img class="flat" loading="lazy" src="/assets/classic-cut.webp" alt="Patakha Pakwaan 250 g pouch">
+      <p class="lead">Namkeen, mithai and crunchy mixes that go off with flavour.</p>
+      <p class="act"><a class="pill" href="#shop">Shop all snacks</a></p>
+    </section>
+
+    <div class="burst" data-stop aria-hidden="true"></div>
+
+    <section id="saloni" style="--bg:#4a1508;--ink:#fff3d9" class="item right" data-stop>
+      <img class="flat" loading="lazy" src="/assets/saloni-cut.webp" alt="Saloni Mix pouch">
+      <div class="copy">
+        <h2>Saloni Mix</h2>
+        <p class="lead">A premium spiced mix with a bit of everything in each handful.</p>
+        <ul><li>Peanuts</li><li>Sev</li><li>Chana dal</li><li>Spices</li></ul>
+        <p class="buy"><strong data-price="saloni"></strong> <span data-weight="saloni"></span>
+          <span class="cta" data-buy="saloni"></span></p>
+      </div>
+    </section>
+
+    <section id="chuda" style="--bg:#14699c;--ink:#ffffff" class="item left" data-stop>
+      <img class="flat" loading="lazy" src="/assets/chuda-cut.webp" alt="Chuda pouch">
+      <div class="copy">
+        <h2>Chuda</h2>
+        <p class="lead">Light, crisp poha made with ghee, then loaded with dry fruits.</p>
+        <ul><li>Poha</li><li>Ghee</li><li>Dry fruits</li><li>Almonds</li></ul>
+        <p class="buy"><strong data-price="chuda"></strong> <span data-weight="chuda"></span>
+          <span class="cta" data-buy="chuda"></span></p>
+      </div>
+    </section>
+
+    <!-- main.js adds one section per snack here -->
+    <section id="finale" class="finale" data-stop>
+      <div class="copy">
+        <h2>Fill your cart</h2>
+        <p class="lead">Every snack you just saw is waiting below.</p>
+      </div>
+    </section>
+
+    <section id="shop" class="shop">
+      <h2>All snacks</h2>
+      <ul id="grid"></ul>
+    </section>
+  </main>
+
+  <footer>
+    <img src="/assets/logo.webp" alt="Patakha Pakwaan" width="876" height="791" loading="lazy">
+    <div>
+      <address>
+        <a href="tel:+919691734301">+919691734301</a>
+        <a href="mailto:Patakhapakwaan@gmail.com">Patakhapakwaan@gmail.com</a>
+        <span>Dindori, Madhya Pradesh, India 484001</span>
+      </address>
+      <p>Manufactured and marketed by Patakha Pakwaan Foods.</p>
+      <p>Best before 6 months from packaging. Store in a cool, dry place. MRP inclusive of all taxes.</p>
+      <p id="fssai" hidden></p>
+    </div>
+  </footer>
+
+  <dialog id="cart" aria-labelledby="cart-title" data-lenis-prevent>
+    <form id="order-form">
+      <div class="bar"><h2 id="cart-title">Your cart</h2><button type="button" class="x" id="close-cart" aria-label="Close cart">×</button></div>
+      <div id="lines"></div>
+      <div class="sum">
+        <p class="total"><span>Total</span> <output id="total"></output></p>
+        <p id="note"></p>
+        <button class="pill" id="send" type="submit"></button>
+        <p id="status" role="status"></p>
+      </div>
+    </form>
+  </dialog>
+  <p id="said" class="sr" role="status"></p>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+// Turns the photos in brand-source/ into website assets. Run: npm run assets
+import sharp from 'sharp';
+import { writeFile, mkdir } from 'node:fs/promises';
+
+const OUT = 'public/assets';
+await mkdir(OUT, { recursive: true });
+const raw = async (f) => {
+  const { data, info } = await sharp(f).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  return { d: data, w: info.width, h: info.height };
+};
+
+/* ---------- logo: remove the black background, refill the letters ---------- */
+async function logo() {
+  const { d, w, h } = await raw('brand-source/2.jpg');
+  const n = w * h, lum = (i) => (d[i * 3] + d[i * 3 + 1] + d[i * 3 + 2]) / 3;
+  const min = (i) => Math.min(d[i * 3], d[i * 3 + 1], d[i * 3 + 2]);
+  const flood = (seeds, ok) => {
+    const seen = new Uint8Array(n), st = seeds.filter(ok);
+    st.forEach((i) => (seen[i] = 1));
+    while (st.length) {
+      const i = st.pop(), x = i % w;
+      for (const j of [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w])
+        if (j >= 0 && j < n && !seen[j] && ok(j)) { seen[j] = 1; st.push(j); }
+    }
+    return seen;
+  };
+  const border = [];
+  for (let x = 0; x < w; x++) border.push(x, (h - 1) * w + x);
+  for (let y = 0; y < h; y++) border.push(y * w, y * w + w - 1);
+  const outside = flood(border, (i) => min(i) < 225);
+
+  // White patches left inside letters by an earlier background removal.
+  const seeds = [[90,402],[135,404],[235,455],[495,480],[612,440],[625,490],[690,430],[675,490],[765,425],[738,446],[740,440],[766,418],[495,476]];
+  for (let y = 414; y < 542; y += 3) for (let x = 600; x < 698; x += 3) seeds.push([x, y]); // the letter H
+  const patch = new Uint8Array(n);
+  for (const [x, y] of seeds) {
+    if (patch[y * w + x]) continue;
+    const part = flood([y * w + x], (i) => min(i) > 150 && !outside[i]);
+    if (part.reduce((a, b) => a + b, 0) < 6000) part.forEach((v, i) => v && (patch[i] = 1)); // larger = the sticker border
+  }
+  const out = Buffer.alloc(n * 4);
+  for (let i = 0; i < n; i++) {
+    let near = patch[i];
+    if (!near && lum(i) > 120) for (const j of [1, -1, w, -w, 2, -2, 2 * w, -2 * w]) near ||= patch[i + j];
+    const g = ((i * 7919) % 23) - 11;
+    out[i * 4] = near ? 226 + g : d[i * 3];
+    out[i * 4 + 1] = near ? 146 + g : d[i * 3 + 1];
+    out[i * 4 + 2] = near ? 30 + g : d[i * 3 + 2];
+    out[i * 4 + 3] = outside[i] ? 0 : 255;
+  }
+  const png = await sharp(out, { raw: { width: w, height: h, channels: 4 } }).png().toBuffer();
+  await sharp(png).webp({ quality: 92 }).toFile(`${OUT}/logo.webp`);
+  await sharp(png).resize(64, 64, { fit: 'contain', background: '#0000' }).png().toFile(`${OUT}/favicon.png`);
+  console.log('logo ok');
+  return png;
+}
+
+/* ---------- pouches: find the outline, crop, build a matching back ---------- */
+async function pouch(name, file, logoPng, erase = []) {
+  const { d, w, h } = await raw(file);
+  // Replace small print, following the shading of a clean strip just above it.
+  for (const [x0, y0, x1, y1] of erase)
+    for (let c = 0; c < 3; c++) {
+      const avg = (x, y, R = 0) => { let t = 0, k = 0; for (let j = -R; j <= R; j++) for (let i = -4; i <= 4; i++) { t += d[((y + j) * w + x + i) * 3 + c]; k++; } return t / k; };
+      const strip = []; for (let x = x0; x <= x1; x++) strip[x] = avg(x, 1007, 1);
+      for (let y = y0; y < y1; y++) {
+        const a = avg(x0, y) / strip[x0], b = avg(x1, y) / strip[x1];
+        for (let x = x0; x < x1; x++) d[(y * w + x) * 3 + c] = Math.max(0, Math.min(255, strip[x] * (a + ((b - a) * (x - x0)) / (x1 - x0)) + ((x * 13 + y * 7) % 5) - 2));
+      }
+    }
+  const sat = (x, y) => { const i = (y * w + x) * 3, M = Math.max(d[i], d[i+1], d[i+2]); return M ? (M - Math.min(d[i], d[i+1], d[i+2])) / M : 0; };
+  const rows = [];
+  for (let y = 0; y < h; y++) {
+    let l = -1, r = -1;
+    for (let x = 0; x < w; x++) if (sat(x, y) > 0.32) { if (l < 0) l = x; r = x; }
+    if (r - l > 250) rows.push([y, l, r]);
+  }
+  const top = rows[0][0], bottom = rows.at(-1)[0];
+  const X0 = Math.min(...rows.map((r) => r[1])), X1 = Math.max(...rows.map((r) => r[2]));
+  const W = X1 - X0 + 1, H = bottom - top + 1;
+  const med = (k, c) => { const s = rows.slice(Math.max(0, k - 12), k + 13).map((r) => r[c]).sort((a, b) => a - b); return s[s.length >> 1]; };
+  const N = 110, edges = [];
+  for (let i = 0; i <= N; i++) {
+    const k = Math.round((i / N) * (rows.length - 1)), corner = k < 34 || k > rows.length - 34;
+    const l = corner ? rows[k][1] : med(k, 1), r = corner ? rows[k][2] : med(k, 2);
+    edges.push([+((l - X0) / W).toFixed(4), +((r - X0) / W).toFixed(4)]);
+  }
+  const front = sharp(d, { raw: { width: w, height: h, channels: 3 } }).extract({ left: X0, top, width: W, height: H });
+  await front.clone().webp({ quality: 93 }).toFile(`${OUT}/${name}-front.webp`);
+
+  // Alpha cut-out, for browsers without WebGL.
+  const poly = [...edges.map(([l], i) => [l * W, (i / N) * H]), ...edges.map(([, r], i) => [r * W, (i / N) * H]).reverse()];
+  const mask = Buffer.from(`<svg width="${W}" height="${H}"><polygon points="${poly.map((p) => p.join()).join(' ')}"/></svg>`);
+  await sharp(await front.clone().png().toBuffer()).ensureAlpha().composite([{ input: mask, blend: 'dest-in' }]).webp({ quality: 85 }).toFile(`${OUT}/${name}-cut.webp`);
+
+  // Back: stretch a clean strip under the zip down the pouch and add the logo.
+  const zip = Math.round(H * 0.135);
+  const head = await sharp(d, { raw: { width: w, height: h, channels: 3 } }).extract({ left: X0, top, width: W, height: zip }).png().toBuffer();
+  const c = (await sharp(head).extract({ left: W >> 2, top: 20, width: W >> 1, height: 30 }).stats()).channels.map((k) => Math.round(k.mean));
+  const mark = await sharp(logoPng).resize({ width: Math.round(W * 0.62) }).png().toBuffer();
+  const m = await sharp(mark).metadata();
+  await sharp({ create: { width: W, height: H, channels: 3, background: { r: c[0], g: c[1], b: c[2] } } })
+    .composite([{ input: head, left: 0, top: 0 }, { input: mark, left: (W - m.width) >> 1, top: Math.round(H * 0.36) }])
+    .webp({ quality: 88 }).toFile(`${OUT}/${name}-back.webp`);
+  console.log(name, W, H);
+  return { aspect: +(W / H).toFixed(4), edges };
+}
+
+const l = await logo();
+const [saloni, chuda, classic] = await Promise.all([
+  // Placeholder licence number and cut-off small print are removed from the photo.
+  pouch('saloni', 'brand-source/1.jpg', l, [[152, 1040, 410, 1092], [152, 1092, 700, 1212]]),
+  pouch('chuda', 'brand-source/3.jpg', l),
+  pouch('classic', 'brand-source/5.jpg', l),
+]);
+await writeFile('src/pouch-shapes.json', JSON.stringify({ saloni, chuda, classic }));
+
+// Founder portrait for the About page: a plain crop, nothing retouched.
+await sharp('brand-source/founder.jpg').extract({ left: 196, top: 40, width: 856, height: 1070 }).resize(800).webp({ quality: 86 }).toFile('public/assets/founder.webp');
+// The founder with his mother, beside her story. Also only cropped.
+await sharp('brand-source/founder-mother.jpg').extract({ left: 200, top: 0, width: 1400, height: 1200 }).resize(1120).webp({ quality: 84 }).toFile('public/assets/founder-mother.webp');

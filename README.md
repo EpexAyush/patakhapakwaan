@@ -1,0 +1,22 @@
+# Patakha Pakwaan website
+
+    npm install        first time only
+    npm run dev        open http://localhost:5173 while editing
+    npm run build      makes the finished site in dist/
+
+| To change | Edit |
+| --- | --- |
+| Products, names, prices, weights, WhatsApp, FSSAI | `src/config.js` |
+| Words on the page | `index.html` |
+| About page, founder story | `about.html`, `src/about.css` |
+| Founder photo | `brand-source/founder.jpg`, `brand-source/founder-mother.jpg`, then `npm run assets` |
+| Phone, email, address | `index.html` and `about.html` |
+| Colours and layout | `src/style.css` |
+| 3D movement | `choreograph()` in `src/scene.js` |
+| How each snack moves in its own scene | `src/formations.js` |
+| Snack shapes | `src/snacks.js` |
+| Pouch designs for the newer snacks | `pack` colours in `src/config.js`, layout in `scripts/prepare-packs.mjs`, then `npm run assets` |
+| Snack photos | `brand-source/snacks/` and `scripts/prepare-snacks.mjs`, then `npm run assets` |
+| Pack photos | replace files in `brand-source/`, then `npm run assets` |
+
+Built with Three.js, GSAP and Lenis. Studio lighting: Poly Haven `studio_small_09` (CC0).
