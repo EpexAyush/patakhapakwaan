@@ -1,30 +1,24 @@
 /* Snack pages only. Shared colours, type, cart and cards come from style.css. */
 html { background: var(--cream); }
-.snack-page header { background: var(--cream); padding-block: 8px; }
-.snack-page .home img { width: clamp(68px, 6vw, 84px); }
 .snack-page section { min-height: 0; }
-.product { display: grid; grid-template-columns: 1.15fr 1fr; gap: 28px 5vw; align-items: start; background: var(--cream); padding-block: 124px 72px; }
+.product { display: grid; grid-template-columns: clamp(300px, min(48vw, 100vh - 280px), 760px) minmax(0, 640px); gap: 14px 5vw; align-items: start; background: var(--cream); padding-block: 112px 72px; }
+
+.trail { grid-column: 1 / -1; display: flex; flex-wrap: wrap; font-weight: 600; font-size: 16px; }
+.trail a, .trail span { display: inline-flex; align-items: center; min-height: 32px; }
+.trail a + *::before { content: '/'; margin-inline: 10px; opacity: .5; }
+.trail a { text-decoration: none; }
+.trail a:hover { text-decoration: underline; }
 
 .look { position: sticky; top: 104px; display: grid; gap: 14px; }
-.frame { position: relative; height: min(46vw, 100vh - 230px, 720px); min-height: 300px; border-radius: 28px; background: var(--bg); color: var(--ink); overflow: hidden; }
-.frame > * { position: absolute; }
-.snack-page #stage { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; cursor: grab; opacity: 0; transition: opacity .25s; }
-.snack-page #stage:active { cursor: grabbing; }
-.live #stage { opacity: 1; }
-.still { inset: 0; margin: auto; height: 62%; width: auto; pointer-events: none; transition: transform .3s ease-in, opacity .3s; }
-.live .still { opacity: 0; transform: translateY(-30%) scale(.9); }
-.photo { inset: 0; width: 100%; height: 100%; object-fit: cover; }
-[hidden] { display: none !important; }
-.hint { margin-left: auto; align-self: center; font-weight: 600; font-size: 16px; line-height: 1.3; text-align: right; opacity: 0; transition: opacity .4s; }
-.live .hint { opacity: 1; }
-.live .hint.done { opacity: 0; }
+.frame { display: flex; aspect-ratio: 1; border-radius: 28px; background: var(--bg); overflow: auto hidden; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.frame::-webkit-scrollbar { display: none; }
+.frame img { flex: none; width: 100%; height: 100%; object-fit: cover; scroll-snap-align: start; scroll-snap-stop: always; }
 
-.views { display: flex; gap: 10px; }
-.views button { width: 76px; height: 76px; padding: 0; border: 0; border-radius: 16px; background: var(--bg); overflow: hidden; cursor: pointer; }
-.views button[aria-pressed='true'] { outline: 3px solid var(--maroon); outline-offset: 3px; }
-.views button:focus-visible { outline: 3px solid var(--chilli); outline-offset: 3px; }
-.views img { display: block; width: 100%; height: 100%; object-fit: contain; padding: 6px; }
-.views [data-view='photo'] img { object-fit: cover; padding: 0; }
+.thumbs { display: flex; gap: 10px; }
+.thumbs button { flex: 0 1 84px; aspect-ratio: 1; padding: 0; border: 0; border-radius: 16px; background: var(--bg); overflow: hidden; cursor: pointer; }
+.thumbs [aria-current] { outline: 3px solid var(--maroon); outline-offset: 2px; }
+.thumbs button:focus-visible { outline: 3px solid var(--chilli); outline-offset: 2px; }
+.thumbs img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
 .info { display: grid; gap: 16px; align-content: start; padding-top: 8px; }
 .info h1 { display: block; font-size: clamp(44px, 5.6vw, 92px); }
@@ -57,10 +51,12 @@ html { background: var(--cream); }
 .quick { display: none; }
 
 @media (max-width: 900px) and (max-aspect-ratio: 1/1) {
-  .product { grid-template-columns: 1fr; gap: 20px; padding-block: 92px 48px; }
+  .product { grid-template-columns: 1fr; gap: 14px; padding-block: 92px 48px; }
   .look { position: static; }
-  .frame { height: min(92vw, 46vh, 560px); min-height: 250px; border-radius: 24px; }
-  .views button { width: 60px; height: 60px; border-radius: 14px; }
+  .look { gap: 12px; }
+  .frame { border-radius: 24px; }
+  .thumbs { gap: 8px; }
+  .thumbs button { flex-basis: 64px; border-radius: 14px; }
   .info { gap: 12px; padding-top: 0; }
   .price strong { font-size: 44px; }
   .info .act .cta, .info .act .pill { flex-basis: 120px; }
@@ -74,9 +70,9 @@ html { background: var(--cream); }
 }
 /* Phones on their side */
 @media (min-aspect-ratio: 1/1) and (max-height: 620px) {
-  .product { padding-top: 84px; }
+  .product { padding-top: 72px; }
   .look { top: 76px; }
-  .frame { height: calc(100vh - 160px); min-height: 200px; }
-  .views button { width: 48px; height: 48px; border-radius: 12px; }
+  .product { grid-template-columns: clamp(220px, 100vh - 150px, 44vw) 1fr; }
+  .thumbs button { flex-basis: 48px; border-radius: 12px; }
 }
-@media (prefers-reduced-motion: reduce) { .still, .quick, .snack-page #stage { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .quick { transition: none; } }

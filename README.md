@@ -8,11 +8,13 @@
 | --- | --- |
 | Products, names, prices, weights, WhatsApp, FSSAI | `src/config.js` |
 | Words on the page | `index.html` |
-| Snack pages (one per snack, made automatically) | words and prices in `src/config.js`, layout in `src/snack.js` and `src/snack.css` |
+| Snack pages (one per snack, made automatically) | words and prices in `src/config.js`, layout in `src/views.js` and `src/snack.css` |
+| Product photos on the snack pages | `studio/studio.js`, then `npm run photos` (needs Chrome; add a snack id to retake just that one) |
 | About page, founder story | `about.html`, `src/about.css` |
 | Founder and co-founder photos | `founder.jpg`, `cofounder.webp`, `founder-mother.jpg` in `brand-source/`, then `npm run assets` |
 | Return and refund terms | `returns.html` |
-| Phone, email, address | `index.html`, `about.html` and `returns.html` |
+| Header, menu, footer, phone, email, address | `src/views.js`, look in `src/shell.css` (contact also in `about.html`, `returns.html` and `src/seo.js`) |
+| Google titles, descriptions, sitemap, site address | `src/seo.js` |
 | Colours and layout | `src/style.css` |
 | 3D movement | `choreograph()` in `src/scene.js` |
 | How each snack moves in its own scene | `src/formations.js` |

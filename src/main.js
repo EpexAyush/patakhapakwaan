@@ -1,7 +1,6 @@
 import gsap from 'gsap';
 import Lenis from 'lenis';
-import { products, range } from './config.js';
-import { card, rupees, setupCart } from './shop.js';
+import { setupCart, setupMenu } from './shop.js';
 import { createScene } from './scene.js';
 import { healImages } from './load.js';
 
@@ -10,27 +9,9 @@ healImages();
 const $ = (s) => document.querySelector(s);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* ---------- page: one section per snack, then the shop grid ---------- */
-const buy = (p) => `<strong>${p.price == null ? 'Ask for price' : rupees(p.price)}</strong> <span>${p.weight}</span>`;
-$('#finale').insertAdjacentHTML('beforebegin', range.map((p, i) => `
-  <section id="${p.id}" class="item snack ${i % 2 ? 'left' : 'right'}" style="--bg:${p.bg};--ink:${p.ink}" data-stop>
-    <img class="flat" loading="lazy" src="/assets/packs/${p.id}-cut.webp" alt="${p.name} pouch">
-    <div class="copy">
-      <h2>${p.name}</h2>
-      <p class="lead">${p.text}</p>
-      ${p.parts ? `<ul>${p.parts.map((x) => `<li>${x}</li>`).join('')}</ul>` : ''}
-      <p class="buy ${p.price == null ? 'ask' : ''}">${buy(p)} <span class="cta" data-buy="${p.id}"></span></p>
-    </div>
-  </section>`).join(''));
-$('#grid').innerHTML = products.map(card).join('');
-for (const p of products.filter((q) => !q.show)) {
-  $(`[data-price=${p.id}]`).textContent = rupees(p.price);
-  $(`[data-weight=${p.id}]`).textContent = p.weight;
-  $(`#${p.id} .lead`).textContent = p.text;
-  $(`#${p.id} ul`).innerHTML = p.parts.map((x) => `<li>${x}</li>`).join('');
-}
-
-setupCart({ onOpen: () => lenis?.stop(), onClose: () => lenis?.start() });
+const still = { onOpen: () => lenis?.stop(), onClose: () => lenis?.start() }; // no page scrolling behind the cart or menu
+setupCart(still);
+setupMenu(still);
 
 /* ---------- 3D stage ---------- */
 let scene = null;
@@ -60,7 +41,7 @@ const lenis = calm ? null : new Lenis({ lerp: 0.1, anchors: true });
 const stops = [...document.querySelectorAll('[data-stop]')];
 const copies = stops.map((s) => s.querySelector('.copy'));
 let anchors = [], shopTop = Infinity;
-const nav = $('header nav'), headline = $('h1 span:last-child'), intro = $('.hero .lead');
+const nav = $('.strip'), headline = $('h1 span:last-child'), intro = $('.hero .lead');
 const measure = () => {
   // The stage keeps its height while a phone's address bar slides, so the story does not jump.
   const vh = $('#stage').clientHeight || innerHeight, y = scrollY;
@@ -87,7 +68,7 @@ new ResizeObserver(measure).observe(document.body);
 addEventListener('resize', measure);
 document.fonts?.ready.then(measure);
 measure();
-// The snack sections above were added after load, so go to the linked one again.
+// The page has only now got its full height, so go to the linked section again.
 if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 
 gsap.ticker.lagSmoothing(0);

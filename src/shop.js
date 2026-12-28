@@ -1,17 +1,10 @@
-// The cart and the snack cards, shared by the home page and the snack pages.
+// The cart and the menu, on every page.
 import gsap from 'gsap';
-import { shop, products, slug } from './config.js';
+import { shop, products } from './config.js';
+import { rupees, packOf } from './views.js';
 
 const $ = (s) => document.querySelector(s);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-export const rupees = (n) => '₹' + n.toLocaleString('en-IN');
-export const packOf = (p, width = 340) => `/assets/shelf/${p.id}-${width}.webp`;
-export const card = (p) => `
-  <li><a class="card" href="/snacks/${slug(p)}.html"><div class="shelf" style="--bg:${p.bg}"><img loading="lazy" src="${packOf(p, 460)}" srcset="${packOf(p)} 340w, ${packOf(p, 460)} 460w" sizes="(max-width: 599px) and (max-aspect-ratio: 1/1) 30vw, 210px" alt="" width="460" height="716"></div>
-    <h3>${p.name}</h3>
-    <p>${[p.price == null ? 'Ask for price' : rupees(p.price), p.weight].filter(Boolean).join(', ')}</p></a>
-    <span class="cta" data-buy="${p.id}"></span></li>`;
-
 const dialog = `
   <dialog id="cart" aria-labelledby="cart-title" data-lenis-prevent>
     <form id="order-form">
@@ -27,7 +20,23 @@ const dialog = `
   </dialog>
   <p id="said" class="sr" role="status"></p>`;
 
-// Call once the page's [data-buy] places exist: each becomes an Add to cart button.
+// The snacks panel under the header. On phones it is the whole menu.
+export function setupMenu({ onOpen, onClose } = {}) {
+  const menu = $('#menu'), button = $('#open-menu');
+  const set = (on) => {
+    if (menu.hidden !== on) return;
+    menu.hidden = !on;
+    button.setAttribute('aria-expanded', on);
+    on ? onOpen?.() : onClose?.();
+  };
+  button.addEventListener('click', () => set(menu.hidden));
+  document.addEventListener('click', (e) => { if (!e.target.closest('header') || e.target.closest('header a, #open-cart')) set(false); });
+  document.addEventListener('focusin', (e) => { if (!e.target.closest('header')) set(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { set(false); button.focus(); } });
+  addEventListener('pagehide', () => set(false)); // closed when the visitor comes back
+}
+
+// Each [data-buy] place becomes an Add to cart button.
 export function setupCart({ onOpen, onClose } = {}) {
   document.body.insertAdjacentHTML('beforeend', dialog);
   const KEY = 'patakha-cart', cart = $('#cart');
@@ -92,8 +101,7 @@ export function setupCart({ onOpen, onClose } = {}) {
   // The cart may have changed on another page or tab since this one was last on screen.
   addEventListener('pageshow', (e) => { if (e.persisted) { load(); refresh(); } });
   addEventListener('storage', (e) => { if (e.key === KEY) { load(); refresh(); } });
-  if (shop.fssai) { $('#fssai').textContent = 'FSSAI Lic. No. ' + shop.fssai; $('#fssai').hidden = false; }
 
-  if (location.hash === '#cart') { cart.showModal(); history.replaceState(null, '', location.pathname); } // Cart link on the About page
+  if (location.hash === '#cart') { cart.showModal(); history.replaceState(null, '', location.pathname); } // a link straight to the cart
   return { open, add(id) { if (!qty[id]) change(id, 1); } };
 }

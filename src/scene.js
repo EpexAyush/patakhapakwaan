@@ -32,9 +32,7 @@ function spark() {
 }
 
 // start: the story time the page opens at, so its pictures load first. onLost: the phone took the 3D away for good.
-// solo: show only the snack at this story time, centred in a small canvas (the snack pages). onReady: its pouch has arrived.
-export function createScene(canvas, { calm, solo, start = solo ?? 0, onLost, onReady }) {
-  const colours = solo ? colorAt.map(() => colorAt[solo]) : colorAt, halos = solo ? haloAt.map(() => haloAt[solo]) : haloAt;
+export function createScene(canvas, { calm, start = 0, onLost }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.toneMapping = THREE.NeutralToneMapping;
   const scene = new THREE.Scene();
@@ -81,7 +79,7 @@ export function createScene(canvas, { calm, solo, start = solo ?? 0, onLost, onR
   function dress(mesh, stops, onScreen = () => true) {
     const d = mesh.userData;
     d.v = 0; d.asked = d.onCard = true;
-    Promise.all(d.maps.map((m, i) => fill(m, d.urls[i], stops, aniso))).then(() => { d.ready = true; grow(d, onScreen()); queue.open(); onReady?.(); });
+    Promise.all(d.maps.map((m, i) => fill(m, d.urls[i], stops, aniso))).then(() => { d.ready = true; grow(d, onScreen()); queue.open(); });
   }
   // Phones reclaim graphics memory, for example after switching apps. three.js restores the rest by itself.
   canvas.addEventListener('webglcontextlost', () => {
@@ -101,23 +99,21 @@ export function createScene(canvas, { calm, solo, start = solo ?? 0, onLost, onR
     const m = new THREE.Mesh(spark(), new THREE.MeshBasicMaterial({ color: c, toneMapped: false }));
     m.position.z = z; scene.add(m); return m;
   };
-  const wipe = flat(colours[2], -8), halo = flat(halos[0], -7.5);
+  const wipe = flat(colorAt[2], -8), halo = flat(haloAt[0], -7.5);
 
   /* ---------- pouches and their choreography ---------- */
   const pouches = {};
   for (const [n, stops] of [['classic', [0, 1, END]], ['saloni', [2, END]], ['chuda', [3, END]]]) {
-    if (solo && stops[0] !== solo) continue;
     scene.add((pouches[n] = createPouch(n)));
     dress(pouches[n], stops);
   }
-  const intro = pouches.classic?.userData ?? { v: 1 };
+  const intro = pouches.classic.userData;
   setTimeout(queue.open, 6000); // in case that first picture is slow to come
   const packs = range.map((p) => { const m = createPack(p.id); scene.add(m); return m; });
 
   // Free space above the words on upright screens, per stop: middle and half height, as shares of half the screen.
   let zones = [];
   const fitIn = (stop, y, half) => {
-    if (solo) return { y: 0, k: 1 };
     const z = portrait && zones[stop];
     if (!z) return { y, k: 1 };
     const h = Math.min(half, z.half);
@@ -129,7 +125,7 @@ export function createScene(canvas, { calm, solo, start = solo ?? 0, onLost, onR
   function choreograph() {
     tl?.kill();
     const P = portrait, low = !P && canvas.clientHeight <= 500; // low: a phone on its side
-    big = solo ? 0.56 * Math.min(1, W / H) : P ? 0.43 : Math.min(low ? 0.72 : 0.8, (W / H) * 0.54); // shrink on squarish windows
+    big = P ? 0.43 : Math.min(low ? 0.72 : 0.8, (W / H) * 0.54); // shrink on squarish windows
     const hero = fitIn(0, P ? -0.1 : low ? -0.13 : -0.06, 0.5), one = fitIn(2, 0.37, 0.45), two = fitIn(3, 0.37, 0.45);
     ringAt = [one, two];
     pose = {
@@ -211,8 +207,6 @@ export function createScene(canvas, { calm, solo, start = solo ?? 0, onLost, onR
     items.slice(from).forEach((it, n) => Object.assign(it, { product: p, stop: FIRST + j, n, N }));
   });
 
-  if (solo) items.splice(0, items.length, ...items.filter((i) => i.stop === solo || { saloni: 2, chuda: 3 }[i.group] === solo));
-
   const bump = friedTexture(), map = friedTexture();
   map.colorSpace = THREE.SRGBColorSpace;
   const meshes = {}, tint = new THREE.Color();
@@ -274,12 +268,11 @@ export function createScene(canvas, { calm, solo, start = solo ?? 0, onLost, onR
       return e;
     },
   };
-  const fullRadius = () => (solo ? Math.min(H, W) * 0.78 : portrait ? Math.min(H * 0.38, W * 0.8) : Math.min(H * 0.76, W * 0.42));
+  const fullRadius = () => (portrait ? Math.min(H * 0.38, W * 0.8) : Math.min(H * 0.76, W * 0.42));
   // Where a snack's scene stands and how big it is.
   function spot(stop) {
     const R = fullRadius();
     if (!portrait) return { y: 0, R };
-    if (solo) return { y: 0, R };
     const { y, k } = fitIn(stop, 0.36, (R * 1.1) / H);
     return { y, R: R * k };
   }
@@ -287,7 +280,7 @@ export function createScene(canvas, { calm, solo, start = solo ?? 0, onLost, onR
     packs.forEach((m, j) => {
       const stop = FIRST + j, d = t - stop;
       const u = m.userData, near = Math.abs(d);
-      if (!u.asked && (!solo || stop === solo) && d > -5.2 && d < 2.2 && (intro.ready || near < 2.2)) dress(m, [stop], () => Math.abs(story - stop) < 0.7);
+      if (!u.asked && d > -5.2 && d < 2.2 && (intro.ready || near < 2.2)) dress(m, [stop], () => Math.abs(story - stop) < 0.7);
       // Only pouches close by stay in graphics memory; the rest wait, already downloaded.
       if (u.ready && u.onCard && near > 3) { u.onCard = u.ready = false; u.blobs = u.maps.map((x) => { const b = onCard.get(x); onCard.delete(x); x.dispose(); return b; }); }
       else if (u.asked && !u.onCard && near < 2.2) { u.onCard = true; Promise.all(u.maps.map((x, i) => send(x, u.blobs[i]))).then(() => (u.ready = true)); }
@@ -326,7 +319,7 @@ export function createScene(canvas, { calm, solo, start = solo ?? 0, onLost, onR
 
   function drawSnacks(t, time) {
     const P = portrait, sx = P ? 0 : 0.46, [one, two] = ringAt;
-    const unit = solo ? 1 : P ? 0.62 : 0.9;
+    const unit = P ? 0.62 : 0.9;
     for (const m of Object.values(meshes)) m.count = 0;
     for (const it of items) {
       const arrived = meshes[it.kind].userData.v;
@@ -354,14 +347,14 @@ export function createScene(canvas, { calm, solo, start = solo ?? 0, onLost, onR
 
   /* ---------- pointer: tilt on hover, drag sideways to spin ---------- */
   const mouse = { x: 0, y: 0 }, tilt = { x: 0, y: 0 };
-  let spin = 0, speed = 0, held = null, face = 0; // face: half a turn shows the back
+  let spin = 0, speed = 0, held = null;
   addEventListener('pointermove', (e) => {
     if (e.pointerType === 'mouse') { mouse.x = (e.clientX / innerWidth) * 2 - 1; mouse.y = (e.clientY / innerHeight) * 2 - 1; }
     if (held === null) return;
     speed = (e.clientX - held) * 0.011; spin += speed; held = e.clientX;
   });
   addEventListener('pointerdown', (e) => {
-    if (solo ? e.target !== canvas : e.target.closest?.('a, button, form, footer, dialog, .copy, .shop, h1, p')) return;
+    if (e.target.closest?.('a, button, form, header, footer, dialog, .copy, .shop, h1, p')) return;
     held = e.clientX;
     if (e.pointerType === 'mouse') e.preventDefault();
   });
@@ -373,7 +366,7 @@ export function createScene(canvas, { calm, solo, start = solo ?? 0, onLost, onR
     const w = canvas.clientWidth, h = canvas.clientHeight, size = [w, h, devicePixelRatio, upright.matches].join();
     if (!w || !h || size === drawn) return; // a phone's address bar sliding away changes nothing here
     drawn = size;
-    portrait = !!solo || upright.matches;
+    portrait = upright.matches;
     renderer.setPixelRatio(Math.min(devicePixelRatio, lite ? 1.75 : 2));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
@@ -411,7 +404,7 @@ export function createScene(canvas, { calm, solo, start = solo ?? 0, onLost, onR
 
     if (held === null) { // coast, then settle facing forward
       spin += speed * Math.min(4, dt * 60); speed *= Math.exp(-dt * 4);
-      if (Math.abs(speed) < 0.02) spin = lerp(spin, Math.round((spin - face) / TAU) * TAU + face, 1 - Math.exp(-dt * 3));
+      if (Math.abs(speed) < 0.02) spin = lerp(spin, Math.round(spin / TAU) * TAU, 1 - Math.exp(-dt * 3));
     }
     tilt.x += (mouse.x - tilt.x) * 0.06; tilt.y += (mouse.y - tilt.y) * 0.06;
 
@@ -428,20 +421,20 @@ export function createScene(canvas, { calm, solo, start = solo ?? 0, onLost, onR
     const w = WIPES.filter((k) => t >= k.at[0]).pop() ?? WIPES[0];
     const p = clamp((t - w.at[0]) / (w.at[1] - w.at[0]), 0, 1), far = (DIST + 8) / DIST;
     const full = p >= 1;
-    scene.background.set(colours[full ? w.to : w.to - 1]);
+    scene.background.set(colorAt[full ? w.to : w.to - 1]);
     wipe.visible = p > 0 && !full;
-    wipe.material.color.set(colours[w.to]);
+    wipe.material.color.set(colorAt[w.to]);
     wipe.scale.setScalar(Math.max(0.001, p ** 1.6 * Math.hypot(W, H) * far * 1.75));
     wipe.rotation.z = p * 0.9;
-    halo.material.color.copy(halos[full ? w.to : w.to - 1]);
+    halo.material.color.copy(haloAt[full ? w.to : w.to - 1]);
     halo.visible = pose.halo.s > 0.01;
     halo.position.set(pose.halo.x * W * far, pose.halo.y * H * far, -7.5);
-    halo.scale.setScalar(Math.max(0.001, pose.halo.s * (solo ? 2.5 : 2) * H * far * (t < 1.4 ? intro.v : 1)));
+    halo.scale.setScalar(Math.max(0.001, pose.halo.s * 2 * H * far * (t < 1.4 ? intro.v : 1)));
     halo.rotation.z = pose.halo.r + time * 0.03;
 
     drawPacks(t, time);
     drawSnacks(t, time);
     renderer.render(scene, camera);
   }
-  return { render, fit, turn(back) { face = back ? Math.PI : 0; speed = 0; }, hold: queue.hold, whenIdle: queue.whenIdle };
+  return { render, fit, hold: queue.hold, whenIdle: queue.whenIdle };
 }

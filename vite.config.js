@@ -1,32 +1,47 @@
 import { defineConfig } from 'vite';
 import { readFile, writeFile, mkdir, rm } from 'node:fs/promises';
 import { products, slug } from './src/config.js';
+import { header, footer, story, grid, snack } from './src/views.js';
+import { head, snackPage, ICONS, robots, sitemap } from './src/seo.js';
 
-const SITE = 'https://patakhapakwaan.vercel.app'; // change this if the site moves to its own domain
+// Fills the <!-- marks --> in the pages: shared header and footer, snack content, search details.
+const fill = (html, marks) => Object.entries(marks).reduce((h, [mark, text]) => h.replace(`<!-- ${mark} -->`, () => text), html);
+const kinds = { 'index.html': 'home', 'about.html': 'about', 'returns.html': 'returns' };
+const forSnack = (html, p) => fill(html, { 'head': head(snackPage(p)), 'snack': snack(p) });
 
 // Every snack gets its own page, /snacks/<name>.html, made from snack.html.
-const details = (html, p) => html
-  .replace(/<title>.*?<\/title>/, `<title>${p.name} | Patakha Pakwaan</title>`)
-  .replace(/<!-- snack details.*?-->/, `<meta name="description" content="${p.text}">
-  <link rel="canonical" href="${SITE}/snacks/${slug(p)}.html">
-  <meta property="og:title" content="${p.name} | Patakha Pakwaan">
-  <meta property="og:description" content="${p.text}">
-  <meta property="og:image" content="${SITE}/assets/share/${slug(p)}.jpg">`);
-const snackPages = {
-  name: 'snack-pages',
+const site = {
+  name: 'site-pages',
+  transformIndexHtml: {
+    order: 'pre',
+    handler(html, { path, originalUrl }) {
+      const file = path.split('/').pop() || 'index.html', kind = kinds[file];
+      html = fill(html, { 'header': header(kind), 'footer': footer(kind), 'icons': ICONS });
+      if (kind) return fill(html, { 'head': head(kind), 'story': story(), 'grid': grid() });
+      const p = products.find((q) => originalUrl?.startsWith(`/snacks/${slug(q)}.html`));
+      return p ? forSnack(html, p) : html;
+    },
+  },
   configureServer(server) {
-    server.middlewares.use((req, res, next) => { if (/^\/snacks\/[\w-]+\.html/.test(req.url)) req.url = '/snack.html'; next(); });
+    server.middlewares.use((req, res, next) => {
+      if (products.some((p) => req.url.startsWith(`/snacks/${slug(p)}.html`))) req.url = '/snack.html';
+      next();
+    });
   },
   async closeBundle() {
     const html = await readFile('dist/snack.html', 'utf8').catch(() => null);
     if (!html) return;
     await mkdir('dist/snacks', { recursive: true });
-    await Promise.all(products.map((p) => writeFile(`dist/snacks/${slug(p)}.html`, details(html, p))));
+    await Promise.all([
+      ...products.map((p) => writeFile(`dist/snacks/${slug(p)}.html`, forSnack(html, p))),
+      writeFile('dist/robots.txt', robots),
+      writeFile('dist/sitemap.xml', sitemap()),
+    ]);
     await rm('dist/snack.html');
   },
 };
 
 export default defineConfig({
-  plugins: [snackPages],
-  build: { target: ['es2020', 'chrome87', 'safari14'], rollupOptions: { input: ['index.html', 'about.html', 'returns.html', 'snack.html'] } },
+  plugins: [site],
+  build: { target: ['es2020', 'chrome87', 'safari14'], rollupOptions: { input: ['index.html', 'about.html', 'returns.html', 'snack.html', '404.html'] } },
 });

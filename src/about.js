@@ -1,19 +1,17 @@
 import gsap from 'gsap';
 import Lenis from 'lenis';
-import { shop, products, range } from './config.js';
+import { range } from './config.js';
 import { createScene } from './scene.js';
 import { healImages } from './load.js';
+import { setupCart, setupMenu } from './shop.js';
 
 healImages();
+const still = { onOpen: () => lenis?.stop(), onClose: () => lenis?.start() };
+setupCart(still);
+setupMenu(still);
 
 const $ = (s) => document.querySelector(s);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-try { // same cart as the shop page
-  const saved = JSON.parse(localStorage.getItem('patakha-cart')) ?? {};
-  $('#cart-count').textContent = products.reduce((n, p) => n + (Math.floor(Number(saved[p.id])) || 0), 0);
-} catch { /* leave it at 0 */ }
-if (shop.fssai) { $('#fssai').textContent = 'FSSAI Lic. No. ' + shop.fssai; $('#fssai').hidden = false; }
 
 let scene = null;
 function showPhotos() { scene = null; document.documentElement.classList.add('no-3d'); $('#born .copy').style.opacity = ''; }
@@ -26,7 +24,7 @@ const born = $('#born'), copy = $('#born .copy'), end = 4 + range.length; // the
 const words = $('#born .lead');
 const measure = () => {
   const rows = [];
-  rows[end] = [$('header nav').getBoundingClientRect().bottom + 6, words.getBoundingClientRect().top - copy.getBoundingClientRect().top - 6];
+  rows[end] = [$('.strip').getBoundingClientRect().bottom + 6, words.getBoundingClientRect().top - copy.getBoundingClientRect().top - 6];
   scene?.fit(rows);
 };
 new ResizeObserver(measure).observe(document.body);

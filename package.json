@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "assets": "node scripts/prepare-assets.mjs && node scripts/prepare-snacks.mjs && node scripts/prepare-packs.mjs && node scripts/prepare-shelf.mjs"
+    "assets": "node scripts/prepare-assets.mjs && node scripts/prepare-snacks.mjs && node scripts/prepare-packs.mjs && node scripts/prepare-shelf.mjs",
+    "photos": "node scripts/shoot.mjs"
   },
   "dependencies": {
     "@fontsource/baloo-2": "^6.0.0",
@@ -17,6 +18,7 @@
     "three": "^0.188.0"
   },
   "devDependencies": {
+    "@dimforge/rapier3d-compat": "^0.21.0",
     "opentype.js": "^2.0.2",
     "sharp": "^0.35.6",
     "vite": "^8.4.6",

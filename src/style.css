@@ -2,6 +2,7 @@
 @import '@fontsource/baloo-2/800.css';
 @import '@fontsource/mukta/400.css';
 @import '@fontsource/mukta/600.css';
+@import './shell.css';
 
 :root {
   --turmeric: #f8ae2b; --maroon: #4a1508; --blue: #14699c; --cream: #fff3d9; --chilli: #c93a0c;
@@ -33,21 +34,6 @@ a { color: inherit; }
 .pill:hover { background: var(--chilli); color: #fff; }
 .pill:active { transform: scale(.96); }
 :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
-
-header {
-  position: fixed; z-index: 5; inset: 0 0 auto; padding: 12px var(--gut); display: flex; justify-content: space-between; align-items: flex-start;
-  pointer-events: none;
-}
-header a, header button { pointer-events: auto; }
-.home img { width: clamp(76px, 8vw, 112px); display: block; }
-nav { display: flex; gap: 4px; padding: 5px; border-radius: 99px; background: var(--cream); color: var(--maroon); }
-nav a:not(.pill) { padding: 9px 16px; min-height: 44px; font-weight: 600; font-size: 17px; line-height: 26px; text-decoration: none; border-radius: 99px; }
-nav a { white-space: nowrap; }
-nav a[aria-current] { background: #ffdf9e; }
-address { font-style: normal; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 26px; font-weight: 600; font-size: 20px; }
-nav a:not(.pill):hover { background: #ffdf9e; }
-nav .pill { min-height: 44px; gap: 8px; }
-#cart-count { min-width: 26px; padding: 3px 6px 0; border-radius: 99px; background: var(--turmeric); color: var(--maroon); line-height: 23px; }
 
 .flat { display: none; }
 section { position: relative; min-height: 100vh; min-height: 100svh; padding: 96px var(--gut) 40px; }
@@ -122,11 +108,6 @@ dialog[open] { animation: slide .35s cubic-bezier(.2, .8, .2, 1); }
 #send:disabled { opacity: .45; cursor: default; background: var(--maroon); }
 #status { min-height: 1.5em; font-size: 16px; }
 
-footer { background: var(--maroon); color: var(--cream); padding: 56px var(--gut); display: flex; flex-wrap: wrap; gap: 28px 56px; align-items: center; }
-footer img { width: 170px; }
-address a { display: inline-flex; align-items: center; min-height: 44px; }
-footer div { flex: 1 1 300px; display: grid; gap: 8px; max-width: 62ch; }
-
 /* Upright screens: pouch on top, words below. Must match `portrait` in scene.js. */
 @media (max-aspect-ratio: 1/1) {
   .hero { grid-template-columns: 1fr; grid-template-rows: auto auto 1fr auto; row-gap: 4px; padding-top: 118px; padding-bottom: 28px; }
@@ -146,8 +127,6 @@ footer div { flex: 1 1 300px; display: grid; gap: 8px; max-width: 62ch; }
   .grid .pill { padding-inline: 16px; width: 100%; }
   h3 { font-size: 22px; }
 }
-@media (max-width: 560px) { nav .extra { display: none; } }
-@media (max-width: 430px) { nav a:not(.pill) { padding-inline: 9px; font-size: 16px; } nav .pill { padding-inline: 16px; } }
 
 /* No WebGL: plain photos instead of the 3D stage. */
 .no-3d #stage { display: none; }
@@ -173,12 +152,6 @@ footer div { flex: 1 1 300px; display: grid; gap: 8px; max-width: 62ch; }
   .buy.ask strong { font-size: 24px; }
   .buy .pill { padding-inline: 18px; }
 }
-@media (max-width: 350px) {
-  .home img { width: 62px; }
-  nav { gap: 0; }
-  nav a:not(.pill) { padding-inline: 7px; font-size: 15px; }
-  nav .pill { padding-inline: 12px; font-size: 16px; }
-}
 /* Phones on their side, and other short windows */
 @media (min-aspect-ratio: 1/1) and (max-height: 620px) {
   section { padding-top: 76px; padding-bottom: 20px; }
@@ -188,9 +161,6 @@ footer div { flex: 1 1 300px; display: grid; gap: 8px; max-width: 62ch; }
   .shop { padding-block: 100px 60px; }
 }
 @media (min-aspect-ratio: 1/1) and (max-height: 500px) {
-  header { padding-top: 8px; }
-  .home img { width: 64px; }
-  nav .extra { display: none; }
   h1 span { font-size: clamp(30px, 5.4vw, 60px); }
   h2, .snack h2 { font-size: clamp(38px, 13vh, 60px); }
   .hero { padding-top: 64px; }
