@@ -1,8 +1,10 @@
 // The HTML every page is built from. vite.config.js writes it into the pages, so search engines
 // and visitors get the full content without waiting for any script. No browser code in here.
-import { shop, products, range, slug } from './config.js';
+import { shop, products, range, kinds, slug } from './config.js';
 
 export const rupees = (n) => '₹' + n.toLocaleString('en-IN');
+// Product photos, taken in studio/ with: npm run photos
+export const photoOf = (p, shot, width = 1200) => `/assets/photos/${p.id}-${shot}-${width}.webp`;
 export const packOf = (p, width = 340) => `/assets/shelf/${p.id}-${width}.webp`;
 export const pageOf = (p) => `/snacks/${slug(p)}.html`;
 const cost = (p) => (p.price == null ? 'Ask for price' : rupees(p.price));
@@ -75,12 +77,41 @@ export function footer(page) {
 }
 
 /* ---------- home page ---------- */
+const says = (p) => [cost(p), p.weight].filter(Boolean).join(', ');
+const pic = (p, sizes) => `<img loading="lazy" src="${photoOf(p, 'hero', 640)}" srcset="${photoOf(p, 'hero', 640)} 640w, ${photoOf(p, 'hero')} 1200w" sizes="${sizes}" alt="${p.name} pouch with the snack in front" width="1200" height="1200">`;
 export const card = (p) => `
-  <li><a class="card" href="${pageOf(p)}"><div class="shelf" style="--bg:${p.bg}"><img loading="lazy" src="${packOf(p, 460)}" srcset="${packOf(p)} 340w, ${packOf(p, 460)} 460w" sizes="(max-width: 599px) and (max-aspect-ratio: 1/1) 30vw, 210px" alt="${p.name} pouch" width="460" height="716"></div>
+  <li data-kind="${p.kind}"><a class="card" href="${pageOf(p)}"><div class="shelf" style="--bg:${p.bg};--bowl:url(${photoOf(p, 'bowl', 640)})">${pic(p, '(max-aspect-ratio: 1/1) 45vw, 23vw')}</div>
     <h3>${p.name}</h3>
-    <p>${[cost(p), p.weight].filter(Boolean).join(', ')}</p></a>
+    <p>${says(p)}</p></a>
     <span class="cta" data-buy="${p.id}"></span></li>`;
-export const grid = () => products.map(card).join('');
+// Snacks with a price can be ordered straight away, so they lead the shop in a double-width card.
+const lead = (p) => `
+  <li class="lead-card" data-kind="${p.kind}" style="--bg:${p.bg};--ink:${p.ink}"><a class="card" href="${pageOf(p)}"><div class="shelf">${pic(p, '(max-aspect-ratio: 1/1) 92vw, 24vw')}</div>
+    <div class="say"><h3>${p.name}</h3><p>${p.text}</p><p class="cost"><strong>${cost(p)}</strong> <span>${p.weight}</span></p></div></a>
+    <span class="cta" data-buy="${p.id}"></span></li>`;
+export const grid = () => products.map((p) => (p.price == null ? card(p) : lead(p))).join('') + `
+  <li class="ask-card"><h3>Can't decide?</h3><p>Tell us what you like, sweet, salty or spicy, and we will help you pick.</p><a class="pill" href="${HELLO}" target="_blank" rel="noopener">Ask on WhatsApp</a></li>`;
+export const filters = () => [['', 'All snacks', products.length], ...Object.entries(kinds).map(([k, name]) => [k, name, products.filter((p) => p.kind === k).length])]
+  .map(([k, name, n]) => `<button type="button" data-show="${k}" aria-pressed="${!k}">${name} <b>${n}</b></button>`).join('');
+
+// The message in the example is what the cart really writes (see shop.js).
+export function ordering() {
+  const [a, b] = products.filter((p) => p.price != null);
+  return `<section class="ordering" id="how-to-order">
+      <div>
+        <h2>Order in one message</h2>
+        <ol>
+          <li><h3>Fill your cart</h3><p>Add as many snacks as you like. No account needed.</p></li>
+          <li><h3>Send it on WhatsApp</h3><p>We write the whole order for you. You just press send.</p></li>
+          <li><h3>We confirm</h3><p>We reply with the total and the delivery details before anything is final.</p></li>
+        </ol>
+      </div>
+      <figure class="chat">
+        <figcaption>Your order will look like this</figcaption>
+        <p>Hello Patakha Pakwaan, I would like to order:<br>2 x ${a.name} (${a.weight}): ${rupees(a.price * 2)}<br>1 x ${b.name} (${b.weight}): ${rupees(b.price)}<br>Total: ${rupees(a.price * 2 + b.price)}</p>
+      </figure>
+    </section>`;
+}
 
 // One scrolling section per snack: Saloni Mix and Chivda first, then the rest.
 const pouchOf = (p) => `/assets/${p.pack ? `packs/${p.id}` : p.photo ?? p.id}`;
@@ -96,8 +127,6 @@ export const story = () => products.map((p) => `
     </section>`).join('');
 
 /* ---------- a snack's own page ---------- */
-// Product photos, taken in studio/ with: npm run photos
-export const photoOf = (p, shot, width = 1200) => `/assets/photos/${p.id}-${shot}-${width}.webp`;
 export const SHOTS = [['hero', 'pouch with the snack in front'], ['bowl', 'in a bowl beside its pouch'], ['flat', 'spread out next to its pouch, from above'], ['pair', 'pouch, front and back']];
 export function snack(p) {
   const at = products.indexOf(p);

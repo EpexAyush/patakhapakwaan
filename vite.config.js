@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 import { readFile, writeFile, mkdir, rm } from 'node:fs/promises';
 import { products, slug } from './src/config.js';
-import { header, footer, story, grid, snack } from './src/views.js';
+import { header, footer, story, grid, filters, ordering, snack } from './src/views.js';
 import { head, snackPage, ICONS, robots, sitemap } from './src/seo.js';
 
 // Fills the <!-- marks --> in the pages: shared header and footer, snack content, search details.
@@ -17,7 +17,7 @@ const site = {
     handler(html, { path, originalUrl }) {
       const file = path.split('/').pop() || 'index.html', kind = kinds[file];
       html = fill(html, { 'header': header(kind), 'footer': footer(kind), 'icons': ICONS });
-      if (kind) return fill(html, { 'head': head(kind), 'story': story(), 'grid': grid() });
+      if (kind) return fill(html, { 'head': head(kind), 'story': story(), 'grid': grid(), 'filters': filters(), 'ordering': ordering() });
       const p = products.find((q) => originalUrl?.startsWith(`/snacks/${slug(q)}.html`));
       return p ? forSnack(html, p) : html;
     },

@@ -9,7 +9,8 @@
 | Products, names, prices, weights, WhatsApp, FSSAI | `src/config.js` |
 | Words on the page | `index.html` |
 | Snack pages (one per snack, made automatically) | words and prices in `src/config.js`, layout in `src/views.js` and `src/snack.css` |
-| Product photos on the snack pages | `studio/studio.js`, then `npm run photos` (needs Chrome; add a snack id to retake just that one) |
+| Order of the home page sections | `index.html`; the shop cards, filters and ordering steps are in `src/views.js` |
+| Product photos on the snack pages and in the shop | `studio/studio.js`, then `npm run photos` (needs Chrome; add a snack id to retake just that one) |
 | About page, founder story | `about.html`, `src/about.css` |
 | Founder and co-founder photos | `founder.jpg`, `cofounder.webp`, `founder-mother.jpg` in `brand-source/`, then `npm run assets` |
 | Return and refund terms | `returns.html` |
