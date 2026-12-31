@@ -1,6 +1,6 @@
 // What search engines and link previews read about each page.
 import { products, slug } from './config.js';
-import { pageOf, photoOf, SHOTS } from './views.js';
+import { pageOf, photoOf, closeUpOf, isSoon, ready, coming, named, SHOTS } from './views.js';
 
 export const SITE = 'https://patakhapakwaan.vercel.app'; // change this if the site moves to its own domain
 const ORG = `${SITE}/#business`;
@@ -10,7 +10,8 @@ const business = {
   logo: `${SITE}/assets/icon-512.png`, image: `${SITE}/assets/share/home.jpg`, slogan: 'Taste ka Patakha, Har Bite Mein Mazaa!',
   telephone: '+919691734301', email: 'Patakhapakwaan@gmail.com',
   address: { '@type': 'PostalAddress', addressLocality: 'Dindori', addressRegion: 'Madhya Pradesh', addressCountry: 'IN' },
-  founder: [{ '@type': 'Person', name: 'Dr. Anish Kumar Dubey' }, { '@type': 'Person', name: 'CA Ravi Jain' }],
+  founder: [['Dr. Anish Kumar Dubey', 'Founder and Managing Director'], ['CA Ravi Jain', 'Co-Founder and CFO'], ['Ayush Kumar', 'Co-Founder and COO']]
+    .map(([name, jobTitle]) => ({ '@type': 'Person', name, jobTitle })),
 };
 const crumbs = (...steps) => ({
   '@type': 'BreadcrumbList',
@@ -28,7 +29,7 @@ const product = (p) => ({
 const pages = {
   home: {
     path: '/', title: 'Patakha Pakwaan | Namkeen, Mithai and Snacks Online',
-    text: 'Order namkeen, mithai and crunchy mixes online: Chivda, Gujiya, Thekua, Dry Fruit Laddoo, Makhana Mix and more from Patakha Pakwaan, Dindori, Madhya Pradesh.',
+    text: `Order ${named(ready)} online from Patakha Pakwaan, Dindori, Madhya Pradesh.${coming.length ? ` Launching soon: ${named(coming)}.` : ''}`,
     data: [business, { '@type': 'WebSite', '@id': `${SITE}/#website`, name: 'Patakha Pakwaan', url: `${SITE}/`, inLanguage: 'en-IN', publisher: { '@id': ORG } },
       { '@type': 'ItemList', name: 'All snacks', itemListElement: products.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.name, url: SITE + pageOf(p) })) }],
   },
@@ -44,9 +45,9 @@ const pages = {
   },
 };
 export const snackPage = (p) => ({
-  path: pageOf(p), title: `Buy ${p.name} Online${p.price == null ? '' : ` at ₹${p.price}`} | Patakha Pakwaan`, image: slug(p), heading: `${p.name} by Patakha Pakwaan`,
-  text: `${p.text} Order ${p.name}${p.weight ? ` (${p.weight})` : ''} online from Patakha Pakwaan, Dindori, Madhya Pradesh.`,
-  data: [...(p.price == null ? [] : [product(p)]), crumbs(['Home', '/'], ['All snacks', '/#shop'], [p.name, pageOf(p)])],
+  path: pageOf(p), title: `${isSoon(p) ? `${p.name}, Launching Soon` : `Buy ${p.name} Online at ₹${p.price}`} | Patakha Pakwaan`, image: slug(p), heading: `${p.name} by Patakha Pakwaan`,
+  text: `${p.text} ${isSoon(p) ? `${p.name}, launching soon` : `Order ${p.name}${p.weight ? ` (${p.weight})` : ''} online`} from Patakha Pakwaan, Dindori, Madhya Pradesh.`,
+  data: [...(isSoon(p) ? [] : [product(p)]), crumbs(['Home', '/'], ['All snacks', '/#shop'], [p.name, pageOf(p)])],
 });
 
 const safe = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -80,8 +81,8 @@ export function sitemap() {
   const entry = (path, pictures = []) => `  <url><loc>${SITE}${path}</loc>${pictures.map((x) => `<image:image><image:loc>${SITE}${x}</image:loc></image:image>`).join('')}</url>`;
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-${[entry('/', ['/assets/share/home.jpg']), ...products.map((p) => entry(pageOf(p), [...SHOTS.map(([shot]) => photoOf(p, shot)), ...(p.pack ? [`/assets/products/${p.id}.webp`] : [])])),
-    entry('/about.html', ['/assets/founder.webp', '/assets/cofounder.webp', '/assets/founder-mother.webp']), entry('/returns.html')].join('\n')}
+${[entry('/', ['/assets/share/home.jpg']), ...products.map((p) => entry(pageOf(p), [...SHOTS.map(([shot]) => photoOf(p, shot)), closeUpOf(p)])),
+    entry('/about.html', ['/assets/founder.webp', '/assets/cofounder.webp', '/assets/ayush-kumar.webp', '/assets/founder-mother.webp']), entry('/returns.html')].join('\n')}
 </urlset>
 `;
 }

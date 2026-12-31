@@ -4,13 +4,13 @@ import sharp from 'sharp';
 import { mkdir } from 'node:fs/promises';
 import { products } from '../src/config.js';
 
+const cutOf = (id) => `public/assets/${id === 'classic' ? id : `packs/${id}`}-cut.webp`;
 await mkdir('public/assets/shelf', { recursive: true });
 await Promise.all([{ id: 'classic' }, ...products].flatMap((p) => (p.id === 'classic' ? [460, 700] : [160, 460]).map((width) =>
-  sharp(`public/assets/${p.pack ? `packs/${p.id}` : p.photo ?? p.id}-cut.webp`).resize({ width }).webp({ quality: 84, alphaQuality: 90, effort: 6 }).toFile(`public/assets/shelf/${p.id}-${width}.webp`))));
+  sharp(cutOf(p.id)).resize({ width }).webp({ quality: 84, alphaQuality: 90, effort: 6 }).toFile(`public/assets/shelf/${p.id}-${width}.webp`))));
 await mkdir('public/assets/share', { recursive: true });
 // The home page's share picture, and the icons phones and Google show.
 const lineUp = ['saloni', 'gujiya', 'classic', 'banana', 'chuda'], tall = [380, 430, 500, 430, 380];
-const cutOf = (id) => { const p = products.find((q) => q.id === id); return `public/assets/${p?.pack ? `packs/${id}` : p?.photo ?? id}-cut.webp`; };
 const row = await Promise.all(lineUp.map((id, i) => sharp(cutOf(id)).resize({ height: tall[i] }).toBuffer({ resolveWithObject: true })));
 const logo = await sharp('public/assets/logo.webp').resize({ width: 250 }).toBuffer();
 let x = Math.round((1200 - row.reduce((s, r) => s + r.info.width - 34, 34)) / 2);

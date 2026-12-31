@@ -1,6 +1,6 @@
 // On every page: the cart, and the panels under the header (search, menu and contact).
 import { shop, products } from './config.js';
-import { rupees, packOf, pageOf, says, chat, addButton, icon } from './views.js';
+import { rupees, packOf, pageOf, says, chat, addButton, cta, isSoon, icon } from './views.js';
 import { search } from './search.js';
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
@@ -18,7 +18,7 @@ const dialog = `
       </div>
       <div class="sum" id="sum">
         <p class="total"><span>Total</span> <output id="total"></output></p>
-        <p id="note"></p>
+        <p>We will confirm delivery with you on WhatsApp.</p>
         <button class="pill" id="send" type="submit">${shop.whatsapp ? `${icon('whatsapp')}Order on WhatsApp` : 'Copy order'}</button>
         <p id="status" role="status"></p>
       </div>
@@ -34,27 +34,24 @@ export function setupShop() {
   const load = () => {
     let saved = {};
     try { saved = JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch { /* private mode or old data */ }
-    for (const p of products) qty[p.id] = Math.min(99, Math.max(0, Math.floor(Number(saved[p.id])) || 0));
+    for (const p of products) qty[p.id] = isSoon(p) ? 0 : Math.min(99, Math.max(0, Math.floor(Number(saved[p.id])) || 0));
   };
   load();
   const inCart = () => products.filter((p) => qty[p.id]);
-  const total = () => inCart().reduce((s, p) => s + (p.price ?? 0) * qty[p.id], 0);
-  const unpriced = () => inCart().filter((p) => p.price == null);
+  const total = () => rupees(inCart().reduce((s, p) => s + p.price * qty[p.id], 0));
 
   const stepper = (p) => `<span class="step"><button type="button" data-less="${p.id}" aria-label="One less ${p.name}">−</button><output>${qty[p.id]}</output><button type="button" data-more="${p.id}" aria-label="One more ${p.name}">+</button></span>`;
-  // Each [data-buy] place holds an Add to cart button, or the - 1 + control once the snack is in the cart.
-  const control = (p) => (qty[p.id] ? stepper(p) : addButton(p));
   function refresh() {
     const count = inCart().reduce((s, p) => s + qty[p.id], 0);
-    for (const el of $$('[data-buy]')) el.innerHTML = control(products.find((p) => p.id === el.dataset.buy));
+    // Each [data-buy] place holds an Add to cart button, or the - 1 + control once the snack is in the cart.
+    for (const el of $$('[data-buy]')) { const p = products.find((q) => q.id === el.dataset.buy); el.innerHTML = qty[p.id] ? stepper(p) : addButton(p); }
     for (const el of $$('[data-now]')) el.textContent = qty[el.dataset.now] ? 'View cart' : 'Buy now';
     for (const el of $$('[data-count]')) { el.textContent = count; el.hidden = !count; }
     $('#lines').innerHTML = inCart().map((p) => `<div class="line"><span class="tile" style="--bg:${p.bg}"><img src="${packOf(p)}" alt="" width="160" height="249"></span>
-      <div><b>${p.name}</b>${p.price == null ? 'Price to be confirmed' : rupees(p.price * qty[p.id])}</div>${stepper(p)}</div>`).join('');
+      <div><b>${p.name}</b>${rupees(p.price * qty[p.id])}</div>${stepper(p)}</div>`).join('');
     $('#empty').hidden = !!count;
     $('#sum').hidden = !count;
-    $('#total').textContent = total() || !unpriced().length ? rupees(total()) : 'Ask us';
-    $('#note').textContent = unpriced().length ? `${total() ? 'Plus ' : ''}${unpriced().map((p) => p.name).join(', ')}. We will confirm the price and delivery on WhatsApp.` : 'We will confirm delivery with you on WhatsApp.';
+    $('#total').textContent = total();
     $('#status').textContent = '';
   }
   function change(id, by) {
@@ -94,8 +91,8 @@ export function setupShop() {
   cart.addEventListener('click', (e) => { if (e.target === cart || e.target.closest('#close-cart, #empty a')) cart.close(); });
   $('#order-form').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const lines = inCart().map((p) => `${qty[p.id]} x ${p.name}${p.weight ? ` (${p.weight})` : ''}: ${p.price == null ? 'please tell me the price' : rupees(qty[p.id] * p.price)}`);
-    const text = ['Hello Patakha Pakwaan, I would like to order:', ...lines, ...(total() ? [`Total${unpriced().length ? ' so far' : ''}: ${rupees(total())}`] : [])].join('\n');
+    const lines = inCart().map((p) => `${qty[p.id]} x ${p.name}${p.weight ? ` (${p.weight})` : ''}: ${rupees(qty[p.id] * p.price)}`);
+    const text = ['Hello Patakha Pakwaan, I would like to order:', ...lines, `Total: ${total()}`].join('\n');
     if (shop.whatsapp) return void window.open(chat(text), '_blank', 'noopener');
     try { await navigator.clipboard.writeText(text); $('#status').textContent = 'Order copied. Paste it into a message to us.'; }
     catch { $('#status').textContent = 'Your browser blocked copying. Please note your order down.'; }
@@ -138,7 +135,8 @@ export function setupShop() {
     mark();
     note.textContent = !text ? 'All our snacks' : hits.length ? `${hits.length} ${hits.length === 1 ? 'snack' : 'snacks'} for "${text}"` : `We do not have "${text}" on the site yet. `;
     if (!hits.length) note.append(Object.assign(document.createElement('a'), { className: 'pill', target: '_blank', rel: 'noopener', href: chat(`Hello Patakha Pakwaan, do you have ${text}?`), textContent: 'Ask us on WhatsApp' }));
-    $('#found-list').innerHTML = hits.map((p) => `<li><a href="${pageOf(p)}"><span class="tile" style="--bg:${p.bg}"><img src="${packOf(p)}" alt="" width="160" height="249"></span><span><b>${p.name}</b>${says(p)}</span></a><span class="cta" data-buy="${p.id}">${control(p)}</span></li>`).join('');
+    $('#found-list').innerHTML = hits.map((p) => `<li><a href="${pageOf(p)}"><span class="tile" style="--bg:${p.bg}"><img src="${packOf(p)}" alt="" width="160" height="249"></span><span><b>${p.name}</b>${says(p)}</span></a>${isSoon(p) ? '' : cta(p)}</li>`).join('');
+    refresh();
     $('#found').scrollTop = 0;
     return hits;
   }

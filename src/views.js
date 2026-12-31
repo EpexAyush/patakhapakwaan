@@ -3,15 +3,27 @@
 import { shop, products, kinds, slug } from './config.js';
 
 export const rupees = (n) => '₹' + n.toLocaleString('en-IN');
+// Raise the number after changing pouches or photos: visitors then get the new ones instead of copies their phone kept.
+const NEW = '?v=2';
 // Product photos, taken in studio/ with: npm run photos
-export const photoOf = (p, shot, width = 1200) => `/assets/photos/${p.id}-${shot}-${width}.webp`;
-export const packOf = (p, width = 160) => `/assets/shelf/${p.id}-${width}.webp`;
+export const photoOf = (p, shot, width = 1200) => `/assets/photos/${p.id}-${shot}-${width}.webp${NEW}`;
+export const closeUpOf = (p) => `/assets/products/${p.id}.webp${NEW}`;
+export const packOf = (p, width = 160) => `/assets/shelf/${p.id}-${width}.webp${NEW}`;
 export const pageOf = (p) => `/snacks/${slug(p)}.html`;
-const cost = (p) => (p.price == null ? 'Ask for price' : rupees(p.price));
-export const says = (p) => [cost(p), p.weight].filter(Boolean).join(', ');
-// In the page from the start; shop.js swaps it for the - 1 + control once a snack is in the cart.
-export const addButton = (p) => `<button type="button" class="pill" data-more="${p.id}" aria-label="Add ${p.name} to cart">Add<span> to cart</span></button>`;
 export const chat = (text) => `https://wa.me/${shop.whatsapp}?text=${encodeURIComponent(text)}`;
+
+// A snack without a price is not on sale yet. The whole site then says "Launching soon" and offers a message instead of the cart.
+export const isSoon = (p) => p.price == null;
+export const ready = products.filter((p) => !isSoon(p)), coming = products.filter(isSoon);
+// "Saloni Mix and Chivda", or "Gujiya, Papdi, Thekua and more" when there are too many to name
+export const named = (list, most = 3) => new Intl.ListFormat('en-GB').format([...list.slice(0, most).map((p) => p.name), ...(list.length > most ? ['more'] : [])]);
+const cost = (p) => (isSoon(p) ? 'Launching soon' : rupees(p.price));
+export const says = (p) => [cost(p), p.weight].filter(Boolean).join(', ');
+export const addButton = (p) => `<button type="button" class="pill" data-more="${p.id}" aria-label="Add ${p.name} to cart">Add<span> to cart</span></button>`;
+// In the page from the start. shop.js swaps the Add to cart button for the - 1 + control once a snack is in the cart.
+export const cta = (p) => (isSoon(p)
+  ? `<span class="cta"><a class="pill notify" href="${chat(`Hello Patakha Pakwaan, please tell me when ${p.name} launches.`)}" target="_blank" rel="noopener" aria-label="Notify me on WhatsApp when ${p.name} launches">${icon('whatsapp')}Notify me</a></span>`
+  : `<span class="cta" data-buy="${p.id}">${addButton(p)}</span>`);
 const HELLO = chat('Hello Patakha Pakwaan, I would like to order some snacks.');
 const call = `tel:${shop.phone.replace(/ /g, '')}`, mail = `mailto:${shop.email}`;
 
@@ -70,7 +82,7 @@ export function header(page) {
     </div>
     <div class="panel menu" id="menu" hidden>
       <ul class="menu-pages">
-        <li><a href="${home}#shop">Shop all snacks</a></li>
+        <li><a href="${home}#shop">All snacks</a></li>
         <li><a href="/about.html"${here('about')}>Our story</a></li>
         <li><a href="/returns.html"${here('returns')}>Returns and refunds</a></li>
         <li><button type="button" data-panel="talk" aria-controls="talk">Contact us</button></li>
@@ -112,7 +124,7 @@ export function footer(page) {
       <nav aria-label="More pages">
         <h2>Explore</h2>
         <ul>
-          <li><a href="${page === 'home' ? '' : '/'}#shop">Shop all</a></li>
+          <li><a href="${page === 'home' ? '' : '/'}#shop">All snacks</a></li>
           <li><a href="/about.html"${here('about')}>Our story</a></li>
           <li><a href="/returns.html"${here('returns')}>Returns and refunds</a></li>
         </ul>
@@ -143,8 +155,10 @@ export const hero = () => `<section id="top" class="hero">
       </div>
       <div class="tell" id="brand">
         <h1><span>Taste ka Patakha,</span> <span>Har Bite Mein Mazaa!</span></h1>
-        <p class="lead">${products.length} namkeen, crisps and mithai. Fill your cart and send it to us on WhatsApp.</p>
-        <p class="act"><a class="pill" href="#shop">Shop all snacks</a></p>
+        <p class="lead">${coming.length
+          ? `Order ${named(ready)} on WhatsApp today. ${coming.length} more ${coming.length === 1 ? 'snack is' : 'snacks are'} launching soon.`
+          : `${products.length} namkeen, crisps and mithai. Fill your cart and send it to us on WhatsApp.`}</p>
+        <p class="act"><a class="pill" href="#shop">Order now</a></p>
       </div>
       <div class="tell" id="picked" aria-live="polite"></div>
       <div class="line-up" id="line-up" role="group" aria-label="Tap a pouch to see it up close">${products.map((p, i) => `
@@ -153,28 +167,33 @@ export const hero = () => `<section id="top" class="hero">
     </section>`;
 export const picked = (p) => `<h2>${p.name}</h2>
   <p class="lead">${p.text} <a href="${pageOf(p)}">See details</a></p>
-  <p class="act"><span class="cost${p.price == null ? ' ask' : ''}"><strong>${cost(p)}</strong> ${p.weight ? `<span>${p.weight}</span>` : ''}</span><span class="cta" data-buy="${p.id}">${addButton(p)}</span></p>`;
+  <p class="act"><span class="cost${isSoon(p) ? ' later' : ''}"><strong>${cost(p)}</strong> ${p.weight ? `<span>${p.weight}</span>` : ''}</span>${cta(p)}</p>`;
 
 const pic = (p, sizes) => `<img loading="lazy" src="${photoOf(p, 'hero', 640)}" srcset="${photoOf(p, 'hero', 640)} 640w, ${photoOf(p, 'hero')} 1200w" sizes="${sizes}" alt="${p.name} pouch with the snack in front" width="1200" height="1200">`;
 export const card = (p) => `
-  <li data-kind="${p.kind}"><a class="card" href="${pageOf(p)}"><div class="shelf" style="--bg:${p.bg};--bowl:url(${photoOf(p, 'bowl', 640)})">${pic(p, '(max-aspect-ratio: 1/1) 45vw, 23vw')}</div>
+  <li data-kind="${p.kind}"><a class="card" href="${pageOf(p)}"><div class="shelf" style="--bg:${p.bg};--bowl:url(${photoOf(p, 'bowl', 640)})">${pic(p, '(max-aspect-ratio: 1/1) 45vw, 23vw')}${isSoon(p) ? '<b class="soon">Launching soon</b>' : ''}</div>
     <h3>${p.name}</h3>
-    <p>${says(p)}</p></a>
-    <span class="cta" data-buy="${p.id}">${addButton(p)}</span></li>`;
-// Snacks with a price can be ordered straight away, so they lead the shop in a double-width card.
+    <p>${isSoon(p) ? p.pack.pill : says(p)}</p></a>
+    ${cta(p)}</li>`;
 const lead = (p) => `
   <li class="lead-card" data-kind="${p.kind}" style="--bg:${p.bg};--ink:${p.ink}"><a class="card" href="${pageOf(p)}"><div class="shelf">${pic(p, '(max-aspect-ratio: 1/1) 46vw, 24vw')}</div>
     <div class="say"><h3>${p.name}</h3><p class="lead-text">${p.text}</p><p class="cost"><strong>${cost(p)}</strong> <span>${p.weight}</span></p></div></a>
-    <span class="cta" data-buy="${p.id}">${addButton(p)}</span></li>`;
-export const grid = () => products.map((p) => (p.price == null ? card(p) : lead(p))).join('') + `
-  <li class="ask-card"><h3>Can't decide?</h3><p>Tell us what you like, sweet, salty or spicy, and we will help you pick.</p><a class="pill" href="${HELLO}" target="_blank" rel="noopener">${icon('whatsapp')}Ask on WhatsApp</a></li>`;
+    ${cta(p)}</li>`;
+// Snacks on sale come first, the top two in double-width cards.
+export function grid() {
+  const [title, text, link, label] = coming.length
+    ? ['Which one should launch first?', 'Tell us the snack you are waiting for.', chat('Hello Patakha Pakwaan, the snack I am waiting for is: '), 'Tell us on WhatsApp']
+    : ["Can't decide?", 'Tell us what you like, sweet, salty or spicy, and we will help you pick.', HELLO, 'Ask on WhatsApp'];
+  return `${ready.map((p, i) => (i < 2 ? lead(p) : card(p))).join('')}${coming.map(card).join('')}
+  <li class="ask-card"><h3>${title}</h3><p>${text}</p><a class="pill" href="${link}" target="_blank" rel="noopener">${icon('whatsapp')}${label}</a></li>`;
+}
 // Pictures: npm run assets makes them from the product photos.
 export const filters = () => [['', 'All snacks', products.length], ...Object.entries(kinds).map(([k, name]) => [k, name, products.filter((p) => p.kind === k).length])]
-  .map(([k, name, n]) => `<button type="button" data-show="${k}" aria-pressed="${!k}"><img src="/assets/kinds/${k || 'all'}.webp" alt="" width="176" height="176"><span>${name} <b>${n}</b></span></button>`).join('');
+  .map(([k, name, n]) => `<button type="button" data-show="${k}" aria-pressed="${!k}"><img src="/assets/kinds/${k || 'all'}.webp${NEW}" alt="" width="176" height="176"><span>${name} <b>${n}</b></span></button>`).join('');
 
 // The message in the example is what the cart really writes (see shop.js).
 export function ordering() {
-  const [a, b] = products.filter((p) => p.price != null);
+  const [a, b] = ready;
   return `<section class="ordering" id="how-to-order">
         <div>
           <h2>Order in one message</h2>
@@ -195,10 +214,12 @@ export function ordering() {
 export const SHOTS = [['hero', 'pouch with the snack in front'], ['bowl', 'in a bowl beside its pouch'], ['flat', 'spread out next to its pouch, from above'], ['pair', 'pouch, front and back']];
 export function snack(p) {
   const at = products.indexOf(p), others = [...products.slice(at + 1), ...products.slice(0, at)];
-  const near = [...others.filter((q) => q.kind === p.kind), ...others.filter((q) => q.kind !== p.kind)].slice(0, 4);
+  // Below: the ones on sale first, then the same kind of snack
+  const near = [...new Set([...others.filter((q) => !isSoon(q)).slice(0, 2), ...others.filter((q) => q.kind === p.kind), ...others])].slice(0, 4);
   const photos = [...SHOTS.map(([shot, about]) => ({ src: photoOf(p, shot), set: `${photoOf(p, shot, 640)} 640w, ${photoOf(p, shot)} 1200w`, small: photoOf(p, shot, 200), says: `${p.name} ${about}` })),
-    ...(p.pack ? [{ src: `/assets/products/${p.id}.webp`, small: `/assets/products/${p.id}.webp`, says: `${p.name}, close up` }] : [])];
+    { src: closeUpOf(p), small: closeUpOf(p), says: `${p.name}, close up` }];
   const askLink = `<a href="${chat(`Hello Patakha Pakwaan, I have a question about ${p.name}: `)}" target="_blank" rel="noopener">Ask us on WhatsApp</a>`;
+  const act = cta(p) + (isSoon(p) ? '' : `<button type="button" class="pill line-pill" data-now="${p.id}">Buy now</button>`);
   const fold = (title, text, open) => `<details${open ? ' open' : ''}><summary>${title}</summary><div>${text}</div></details>`;
   return `<main id="content">
     <section class="product" id="product" data-id="${p.id}">
@@ -212,16 +233,16 @@ export function snack(p) {
       <div class="info">
         <h1>${p.name}</h1>
         <p class="lead">${p.text}</p>
-        <p class="price ${p.price == null ? 'ask' : ''}"><strong>${cost(p)}</strong> <span>${p.weight}</span></p>
-        ${p.price == null ? '<p>Add it to your cart and we will confirm the price on WhatsApp.</p>' : ''}
-        <div class="act" id="act"><span class="cta" data-buy="${p.id}">${addButton(p)}</span><button type="button" class="pill line-pill" data-now="${p.id}">Buy now</button></div>
+        <p class="price${isSoon(p) ? ' later' : ''}"><strong>${cost(p)}</strong> <span>${p.weight}</span></p>
+        ${isSoon(p) ? '<p>Send us a message on WhatsApp and we will tell you when it is ready.</p>' : ''}
+        <div class="act" id="act">${act}</div>
         <div class="folds">
           ${fold('What is inside', p.parts
             ? `<ul class="parts">${p.parts.map((x) => `<li>${x}</li>`).join('')}</ul><p>Have an allergy? ${askLink} for the full ingredient list before you order.</p>`
             : `<p>${askLink} for the full ingredient list, especially if you have an allergy.</p>`, true)}
           ${fold('Storage and best before', '<p>Best before 6 months from packaging. Store in a cool, dry place.</p>')}
-          ${fold('Delivery and returns', '<p>We confirm delivery with you on WhatsApp when you order.</p><p>If something arrives damaged, missing or wrong, tell us within 2 days. <a href="/returns.html">Read about returns and refunds</a></p>')}
-          ${fold('Who makes it', `<p>Manufactured and marketed by Patakha Pakwaan Foods, Dindori, Madhya Pradesh.${p.price == null ? '' : ' MRP inclusive of all taxes.'}</p><p><a href="/about.html">Read our story</a></p>`)}
+          ${isSoon(p) ? '' : fold('Delivery and returns', '<p>We confirm delivery with you on WhatsApp when you order.</p><p>If something arrives damaged, missing or wrong, tell us within 2 days. <a href="/returns.html">Read about returns and refunds</a></p>')}
+          ${fold('Who makes it', `<p>Manufactured and marketed by Patakha Pakwaan Foods, Dindori, Madhya Pradesh.${isSoon(p) ? '' : ' MRP inclusive of all taxes.'}</p><p><a href="/about.html">Read our story</a></p>`)}
         </div>
       </div>
     </section>
@@ -231,5 +252,5 @@ export function snack(p) {
       <p><a class="pill" href="/#shop">See all snacks</a></p>
     </section>
   </main>
-  <div class="quick" id="quick" inert><span class="cta" data-buy="${p.id}">${addButton(p)}</span><button type="button" class="pill line-pill" data-now="${p.id}">Buy now</button></div>`;
+  <div class="quick" id="quick" inert>${act}</div>`;
 }

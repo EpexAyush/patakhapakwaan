@@ -11,7 +11,8 @@ export const shop = {
   fssai: '',
 };
 
-// price: rupees, or null to show "Ask for price". weight: '' hides it.
+// price: rupees. While it is null the snack is not on sale: the site says "Launching soon" and offers "Notify me".
+// weight: '' hides it.
 // kind: which filter it sits under in the shop (see kinds below).
 // bg / ink: screen colour and text colour. parts: ingredient list (leave out for none).
 // find: other words people may type in the search, for example Hindi names. Spelling differences are handled already.
@@ -21,10 +22,10 @@ export const shop = {
 export const products = [
   { id: 'saloni', kind: 'mix', name: 'Saloni Mix', weight: '200 g', price: 120, bg: '#4a1508', ink: '#fff3d9', find: 'सलोनी spicy',
     text: 'A premium spiced mix with a bit of everything in each handful.', parts: ['Peanuts', 'Sev', 'Chana dal', 'Spices'],
-    show: 'swirl', pieces: ['peanut', 'sev', 'dal', 'sev'], fit: 0.3 },
-  { id: 'chuda', kind: 'mix', photo: 'chivda-pouch', name: 'Chivda', weight: '250 g', price: 120, bg: '#14699c', ink: '#ffffff', find: 'chuda chura cheura चिवड़ा चूड़ा plain',
+    show: 'swirl', pieces: ['peanut', 'sev', 'dal', 'sev'], pack: { base: '#0f8466', ink: '#fff0c8', accent: '#dd6212', pill: 'Premium Spiced Mix' }, fit: 0.3 },
+  { id: 'chuda', kind: 'mix', name: 'Chivda', weight: '250 g', price: 120, bg: '#cdb4ee', ink: '#3b1152', find: 'chuda chura cheura चिवड़ा चूड़ा plain',
     text: 'Light, crisp poha made with ghee, then loaded with dry fruits.', parts: ['Poha', 'Ghee', 'Dry fruits', 'Almonds'],
-    show: 'swirl', pieces: ['poha', 'poha', 'almond', 'poha', 'cashew'], fit: 0.26 },
+    show: 'swirl', pieces: ['poha', 'poha', 'almond', 'poha', 'cashew'], pack: { base: '#5a2170', ink: '#ffdf94', accent: '#e0661a', pill: 'Made with Ghee' }, fit: 0.26 },
 
   { id: 'gujiya', kind: 'sweet', name: 'Gujiya', weight: '', price: null, bg: '#8e1f55', ink: '#fff3d9', find: 'गुजिया pedakiya karanji holi',
     text: 'Hand-crimped half moons, fried till golden.', show: 'mandala', pieces: ['gujiya'], pack: { base: '#f6bccb', ink: '#7d1748', accent: '#c2255c', pill: 'Hand-Crimped Half Moons' }, fit: 0.4 },

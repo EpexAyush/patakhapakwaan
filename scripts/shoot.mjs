@@ -1,4 +1,5 @@
 // Takes the product photos for the snack pages with the installed Chrome or Edge. Run: npm run photos [snack ids] [--views hero,bowl]
+// The view called close is the close-up in the pouch window. Take it first, then npm run assets, then the other views.
 import { createServer } from 'vite';
 import { spawn } from 'node:child_process';
 import { mkdtempSync, existsSync, mkdirSync } from 'node:fs';
@@ -37,7 +38,8 @@ for (const id of ids) for (const view of views) {
   for (let tries = 1; ; tries++) {
     try {
       const png = Buffer.from((await run(`shoot('${id}', '${view}', { size: ${size}, samples: ${samples} })`)).split(',')[1], 'base64');
-      await Promise.all([[1200, 82], [640, 80], [200, 78]].map(([w, quality]) => sharp(png).resize(w).webp({ quality, effort: 6 }).toFile(`${out}/${id}-${view}-${w}.webp`)));
+      if (view === 'close') await sharp(png).resize(860).modulate({ saturation: 1.06 }).linear(1.22, -26).webp({ quality: 82, effort: 6 }).toFile(share ? `public/assets/products/${id}.webp` : `${out}/${id}-close.webp`);
+      else await Promise.all([[1200, 82], [640, 80], [200, 78]].map(([w, quality]) => sharp(png).resize(w).webp({ quality, effort: 6 }).toFile(`${out}/${id}-${view}-${w}.webp`)));
       if (view === 'hero' && share) await sharp(png).resize(1200).jpeg({ quality: 82, mozjpeg: true }).toFile(`public/assets/share/${slug(products.find((p) => p.id === id))}.jpg`); // for link previews
       console.log(id, view, `${((Date.now() - t) / 1000).toFixed(1)}s`);
       break;

@@ -44,11 +44,11 @@ function pouchGeometry({ aspect, edges }) {
   return g;
 }
 
-// The first three pouches were traced from their own photos. The newer snacks share one body.
+// The big brand pouch was traced from its own photo. All the snacks share one body.
 const bodies = {};
 export function createPouch(name) {
-  const shape = name in shapes ? name : 'chuda';
-  return pouch(bodies[shape] ??= pouchGeometry(shapes[shape]), `/assets/${name === 'chuda' ? 'chivda-pouch' : shape === name ? name : `packs/${name}`}`);
+  const shape = name === 'classic' ? name : 'pack';
+  return pouch(bodies[shape] ??= pouchGeometry(shapes[shape]), `/assets/${shape === name ? name : `packs/${name}`}`);
 }
 
 function pouch(geometry, path) {

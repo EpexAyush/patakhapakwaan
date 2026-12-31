@@ -55,19 +55,9 @@ async function logo() {
   return png;
 }
 
-/* ---------- pouches: find the outline, crop, build a matching back ---------- */
-async function pouch(name, file, logoPng, erase = []) {
+/* ---------- the big brand pouch: find the outline, crop, build a matching back ---------- */
+async function pouch(name, file, logoPng) {
   const { d, w, h } = await raw(file);
-  // Replace small print, following the shading of a clean strip just above it.
-  for (const [x0, y0, x1, y1] of erase)
-    for (let c = 0; c < 3; c++) {
-      const avg = (x, y, R = 0) => { let t = 0, k = 0; for (let j = -R; j <= R; j++) for (let i = -4; i <= 4; i++) { t += d[((y + j) * w + x + i) * 3 + c]; k++; } return t / k; };
-      const strip = []; for (let x = x0; x <= x1; x++) strip[x] = avg(x, 1007, 1);
-      for (let y = y0; y < y1; y++) {
-        const a = avg(x0, y) / strip[x0], b = avg(x1, y) / strip[x1];
-        for (let x = x0; x < x1; x++) d[(y * w + x) * 3 + c] = Math.max(0, Math.min(255, strip[x] * (a + ((b - a) * (x - x0)) / (x1 - x0)) + ((x * 13 + y * 7) % 5) - 2));
-      }
-    }
   const sat = (x, y) => { const i = (y * w + x) * 3, M = Math.max(d[i], d[i+1], d[i+2]); return M ? (M - Math.min(d[i], d[i+1], d[i+2])) / M : 0; };
   const rows = [];
   for (let y = 0; y < h; y++) {
@@ -106,61 +96,18 @@ async function pouch(name, file, logoPng, erase = []) {
   return { aspect: +(W / H).toFixed(4), edges };
 }
 
-/* ---------- the Chivda pouch photo was printed "CHUDA": respell it with its own letters ---------- */
-async function respell(file) {
-  const { d, w, h } = await raw(file), src = Buffer.from(d);
-  // Each line: area to clean, ink colour, and the new word as letters copied from [left, right] or drawn as shapes.
-  const lines = [
-    { x0: 215, x1: 630, y0: 612, y1: 709, ink: [207, 84, 8], gap: 13, top: 622, foot: 698, stem: 18, word: [[235, 297], [307, 372], 'I', 'V', [464, 532], [535, 607]], v: 74 },
-    { x0: 446, x1: 596, y0: 736, y1: 781, ink: [250, 236, 208], gap: 6, top: 749, foot: 772, stem: 6, word: [[451, 475], [481, 499], [369, 374], 'V', [529, 549], [554, 572]], v: 21 },
-  ];
-  for (const L of lines) {
-    const at = (x, y, c) => src[(y * w + x) * 3 + c];
-    const edge = (x, y, c) => { let t = 0; for (let j = -2; j <= 2; j++) for (let i = -3; i <= 3; i++) t += at(x + i, y + j, c); return t / 35; };
-    const clean = (x, y, c) => { const k = (y - L.y0) / (L.y1 - L.y0); return edge(x, L.y0 - 1, c) * (1 - k) + edge(x, L.y1 + 1, c) * k; };
-    const cover = (x, y) => { // how much ink sits on this pixel, 0 to 1
-      let up = 0, down = 0;
-      for (let c = 0; c < 3; c++) { const b = clean(x, y, c), v = L.ink[c] - b; up += (at(x, y, c) - b) * v; down += v * v; }
-      return Math.max(0, Math.min(1, (up / down - 0.12) / 0.76));
-    };
-    const size = (g) => (g === 'I' ? L.stem : g === 'V' ? L.v : g[1] - g[0] + 1);
-    const last = L.word.at(-1), kern = (a, b) => (a === 'V' || b === 'V' ? L.gap * 0.55 : b === last && L.stem > 9 ? 5 : L.gap);
-    const span = L.word.reduce((t, g, i) => t + size(g) + (i ? kern(L.word[i - 1], g) : 0), 0);
-    const small = L.stem < 10;
-    let x = small ? L.word[0][0] : Math.round((L.word[0][0] + L.word.at(-1)[1]) / 2 - span / 2);
-    const mask = new Float32Array(w * h);
-    for (const [i, g] of L.word.entries()) {
-      if (i) x += kern(L.word[i - 1], g);
-      const X = Math.round(x), n = size(g);
-      if (typeof g === 'string') {
-        const s = L.stem * (small ? 1 : 1.12), m = n / 2, H = L.foot - L.top + 1;
-        const pts = g === 'I' ? [[0, 0], [n, 0], [n, H], [0, H]] : [[0, 0], [s, 0], [m, H * 0.74], [n - s, 0], [n, 0], [m + s * 0.56, H], [m - s * 0.56, H]];
-        const art = await sharp(Buffer.from(`<svg width="${n + 2}" height="${H + 2}"><polygon fill="#fff" points="${pts.map((p) => p.join()).join(' ')}"/></svg>`)).extractChannel('alpha').raw().toBuffer();
-        for (let j = 0; j < H; j++) for (let k = 0; k < n; k++) mask[(L.top + j) * w + X + k] = art[j * (n + 2) + k] / 255;
-      } else for (let y = L.y0; y < L.y1; y++) for (let k = i ? -1 : -5; k < n + 2; k++) mask[y * w + X + k] = Math.max(mask[y * w + X + k], cover(g[0] + k, y));
-      x += n;
-    }
-    for (let y = L.y0; y < L.y1; y++) for (let px = L.x0; px < L.x1; px++) for (let c = 0; c < 3; c++) {
-      const a = mask[y * w + px], grain = ((px * 13 + y * 7) % 5) - 2;
-      d[(y * w + px) * 3 + c] = Math.max(0, Math.min(255, clean(px, y, c) * (1 - a) + L.ink[c] * a + grain));
-    }
-  }
-  return sharp(d, { raw: { width: w, height: h, channels: 3 } }).png().toBuffer();
-}
-
 const l = await logo();
-const [saloni, chuda, classic] = await Promise.all([
-  // Placeholder licence number and cut-off small print are removed from the photo.
-  pouch('saloni', 'brand-source/1.jpg', l, [[152, 1040, 410, 1092], [152, 1092, 700, 1212]]),
-  pouch('chivda-pouch', await respell('brand-source/3.jpg'), l),
-  pouch('classic', 'brand-source/5.jpg', l),
-]);
-await writeFile('src/pouch-shapes.json', JSON.stringify({ saloni, chuda, classic }));
+// The snack pouches are drawn by prepare-packs.mjs. They share the outline kept in this file as `pack`.
+const shapes = JSON.parse(await readFile('src/pouch-shapes.json', 'utf8'));
+shapes.classic = await pouch('classic', 'brand-source/5.jpg', l);
+await writeFile('src/pouch-shapes.json', JSON.stringify(shapes));
 
 // Founder portrait for the About page: a plain crop, nothing retouched.
 await sharp('brand-source/founder.jpg').extract({ left: 196, top: 40, width: 856, height: 1070 }).resize(800).webp({ quality: 86 }).toFile('public/assets/founder.webp');
 // The co-founder, also only cropped.
 await sharp('brand-source/cofounder.webp').extract({ left: 180, top: 92, width: 440, height: 550 }).webp({ quality: 88 }).toFile('public/assets/cofounder.webp');
+// Ayush Kumar, also only cropped.
+await sharp('brand-source/ayush-kumar.jpg').extract({ left: 170, top: 500, width: 758, height: 948 }).resize(720, 900).webp({ quality: 86 }).toFile('public/assets/ayush-kumar.webp');
 // The founder with his mother, beside her story. Also only cropped.
 await sharp('brand-source/founder-mother.jpg').extract({ left: 200, top: 0, width: 1400, height: 1200 }).resize(1120).webp({ quality: 84 }).toFile('public/assets/founder-mother.webp');
 

@@ -1,5 +1,6 @@
-// Designs a pouch for every snack that has `pack` in src/config.js. Run: npm run assets
-// The real Chuda pouch photo supplies the folds, zip and shading; the artwork is drawn here.
+// Designs the pouch of every snack from its `pack` line in src/config.js. Run: npm run assets, or for some snacks only:
+// node scripts/prepare-packs.mjs saloni chuda
+// A photo of the first Chuda pouch (brand-source/pouch-body.webp) supplies the folds, zip and shading; the artwork is drawn here.
 import sharp from 'sharp';
 import opentype from 'opentype.js';
 import { decompress } from 'wawoff2';
@@ -9,12 +10,12 @@ import { products } from '../src/config.js';
 const OUT = 'public/assets/packs';
 await mkdir(OUT, { recursive: true });
 const json = async (f) => JSON.parse(await readFile(f, 'utf8'));
-const shapes = await json('src/snack-shapes.json'), { edges } = (await json('src/pouch-shapes.json')).chuda;
+const shapes = await json('src/snack-shapes.json'), { edges } = (await json('src/pouch-shapes.json')).pack;
 const font = async (f) => { const b = await decompress(await readFile('node_modules/@fontsource/' + f)); return opentype.parse(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)); };
 const [bold, plain] = await Promise.all([font('baloo-2/files/baloo-2-latin-800-normal.woff2'), font('mukta/files/mukta-latin-600-normal.woff2')]);
 
 /* ---------- blank pouch: keep the shading, remove the printing ---------- */
-const { data, info: { width: w, height: h } } = await sharp('public/assets/chivda-pouch-front.webp').removeAlpha().raw().toBuffer({ resolveWithObject: true });
+const { data, info: { width: w, height: h } } = await sharp('brand-source/pouch-body.webp').removeAlpha().raw().toBuffer({ resolveWithObject: true });
 const light = new Float32Array(w * h), keep = new Float32Array(w * h);
 const printed = [[118, 635, 620, 885], [255, 160, 465, 330], [640, 172, 692, 226], [545, 925, 662, 1012]]; // pill + window, bowl, veg mark, price
 const edgeAt = (y) => { const e = edges[Math.round((y / (h - 1)) * (edges.length - 1))]; return [Math.ceil(e[0] * w) + 5, Math.floor(e[1] * w) - 6]; };
@@ -63,10 +64,14 @@ const fit = (f, str, max, room) => Math.min(max, (max * room) / f.getAdvanceWidt
 const spark = (cx, cy, R, n = 16) => Array.from({ length: n * 2 }, (_, i) => { const a = (i / n) * Math.PI, r = R * (i % 2 ? 0.79 : 1 + 0.05 * Math.sin(i * 1.7)); return `${(cx + Math.cos(a) * r).toFixed(1)},${(cy + Math.sin(a) * r).toFixed(1)}`; }).join(' ');
 
 // Big tonal snack shapes behind everything, like the swirls on the brown pouch.
-const motifOf = { gujiya: ['gujiya'], spiral: ['swirl'], laddoo: ['laddoo'], banana: ['banana'], thekua: ['thekua'], moon: ['moon'], namakpare: ['stick'], papdi: ['disc'], makhana: ['makhana', 'cashew'], sabudana: ['pearl'], cornflakes: ['cornflake'], poha: ['flake', 'cashew'], sevmix: ['sev'], chivda: ['chilli', 'cornflake'] };
+const motifOf = { saloni: ['peanut', 'sev'], chuda: ['almond', 'flake'], gujiya: ['gujiya'], spiral: ['swirl'], laddoo: ['laddoo'], banana: ['banana'], thekua: ['thekua'], moon: ['moon'], namakpare: ['stick'], papdi: ['disc'], makhana: ['makhana', 'cashew'], sabudana: ['pearl'], cornflakes: ['cornflake'], poha: ['flake', 'cashew'], sevmix: ['sev'], chivda: ['chilli', 'cornflake'] };
 function motif(kind, s, ink) {
   const dots = (list) => list.map(([x, y, r]) => `<ellipse cx="${x * s}" cy="${y * s}" rx="${s * 0.045}" ry="${s * 0.022}" transform="rotate(${r} ${x * s} ${y * s})" fill="${ink}"/>`).join('');
-  const line = (d, k = 0.07) => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="${s * k}" stroke-linecap="round"/>`;
+  const line = (d, k = 0.07, color = 'currentColor') => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${s * k}" stroke-linecap="round"/>`;
+  // Curves are written for a snack one unit long, then scaled.
+  const blob = (d) => `<path d="${d.replace(/-?[\d.]+/g, (v) => (v * s).toFixed(1))}" fill="currentColor"/>`;
+  if (kind === 'peanut') return blob('M-.5 0C-.5 -.28 -.16 -.31 0 -.15C.16 -.33 .5 -.29 .5 0C.5 .29 .16 .33 0 .15C-.16 .31 -.5 .28 -.5 0Z') + dots([[-0.33, -0.08, 0], [-0.2, 0.08, 0], [-0.32, 0.12, 0], [0.18, -0.1, 0], [0.34, -0.04, 0], [0.22, 0.1, 0]]);
+  if (kind === 'almond') return blob('M-.46 0C-.32 -.29 .14 -.32 .5 0C.14 .32 -.32 .29 -.46 0Z') + line(`M${-s * 0.24} ${-s * 0.08}Q${s * 0.04} ${-s * 0.14} ${s * 0.24} ${-s * 0.04}`, 0.026, ink) + line(`M${-s * 0.24} ${s * 0.08}Q${s * 0.04} ${s * 0.14} ${s * 0.24} ${s * 0.04}`, 0.026, ink);
   if (kind === 'swirl') { let d = ''; for (let i = 0; i <= 90; i++) { const a = i * 0.19, r = s * (0.04 + i * 0.0051); d += `${i ? 'L' : 'M'}${(Math.cos(a) * r).toFixed(1)} ${(Math.sin(a) * r).toFixed(1)}`; } return line(d, 0.085); }
   if (kind === 'sev') return line(`M${-s * 0.5} 0C${-s * 0.25} ${-s * 0.3} ${s * 0.1} ${s * 0.3} ${s * 0.5} ${-s * 0.05}`, 0.1);
   if (kind === 'chilli') return `<path d="M${-s * 0.42} ${-s * 0.14}C${-s * 0.2} ${s * 0.22} ${s * 0.2} ${s * 0.2} ${s * 0.5} ${-s * 0.16}C${s * 0.2} ${s * 0.02} ${-s * 0.1} 0 ${-s * 0.3} ${-s * 0.24}Z" fill="currentColor"/>` + line(`M${-s * 0.38} ${-s * 0.2}Q${-s * 0.46} ${-s * 0.32} ${-s * 0.56} ${-s * 0.3}`, 0.04);
@@ -84,6 +89,7 @@ function pattern(p) {
     out += `<g transform="translate(${(c * step + (r % 2) * step * 0.5 + 20).toFixed(0)} ${(270 + r * step * 0.82).toFixed(0)}) rotate(${(n * 67) % 360})">${motif(list[n % list.length], step * 0.86, p.pack.base)}</g>`;
   return `<clipPath id="body"><rect y="196" width="${W}" height="${H}"/></clipPath><g clip-path="url(#body)" color="${p.pack.accent}" opacity=".3">${out}</g>`;
 }
+const weightTag = (p) => { const room = bold.getAdvanceWidth(p.weight, 36) + 40; return `<rect x="100" y="226" width="${room}" height="56" rx="18" fill="${p.pack.accent}"/>${text(bold, p.weight, 36, 100 + room / 2, 267, '#fff8e8')}`; };
 const veg = `<g transform="translate(772 226)"><rect width="56" height="56" fill="#fff" stroke="#2f8f4e" stroke-width="6"/><circle cx="28" cy="28" r="13" fill="#2f8f4e"/></g>`;
 
 const logo = await sharp('public/assets/logo.webp').resize({ width: 390 }).png().toBuffer({ resolveWithObject: true });
@@ -103,7 +109,7 @@ const cutter = Buffer.from(`<svg width="${W}" height="${H}"><polygon points="${o
 
 async function design(p) {
   const { base, ink, accent, pill } = p.pack, cx = W / 2, single = !p.parts;
-  let y = 212, svg = `<rect width="${W}" height="${H}" fill="${base}"/>${pattern(p)}${veg}`;
+  let y = 212, svg = `<rect width="${W}" height="${H}" fill="${base}"/>${pattern(p)}${veg}${p.weight && weightTag(p)}`;
   const logoTop = y; y += logo.info.height + 46;
   // a calm patch behind the words, so the pattern never fights the lettering
   svg += `<defs><radialGradient id="calm"><stop offset=".55" stop-color="${base}"/><stop offset="1" stop-color="${base}" stop-opacity="0"/></radialGradient></defs><ellipse cx="${cx}" cy="${y + 105}" rx="470" ry="215" fill="url(#calm)"/>`;
@@ -140,5 +146,6 @@ async function design(p) {
     sharp(await sharp(front).ensureAlpha().composite([{ input: cutter, blend: 'dest-in' }]).png().toBuffer()).resize(460).webp({ quality: 84 }).toFile(`${OUT}/${p.id}-cut.webp`),
   ]);
 }
-await Promise.all(products.filter((p) => p.pack).map(design));
-console.log('packs:', products.filter((p) => p.pack).length);
+const asked = process.argv.slice(2), list = products.filter((p) => !asked.length || asked.includes(p.id));
+await Promise.all(list.map(design));
+console.log('packs:', list.length);

@@ -6,7 +6,7 @@ import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import RAPIER from '@dimforge/rapier3d-compat';
 import { products } from '../src/config.js';
 import { kinds as cast, friedTexture } from '../src/snacks.js';
-import { createPack, createPouch } from '../src/pouch.js';
+import { createPouch } from '../src/pouch.js';
 
 const kinds = { ...cast, thekua: { ...cast.thekua, color: '#b08a76' }, masalaPeanut: { ...cast.redPeanut, color: '#d98a2e' } };
 const TALL = 24; // pouch height
@@ -81,7 +81,7 @@ function bowl() {
 }
 
 async function pouch(p, back) {
-  const m = p.pack ? createPack(p.id) : createPouch(p.id);
+  const m = createPouch(p.id);
   await Promise.all(m.userData.maps.map(async (map, i) => { const t = await picture(m.userData.urls[i]); map.image = t.image; map.anisotropy = 16; map.needsUpdate = true; }));
   m.material.forEach((x) => { x.envMapIntensity = 0.75; x.roughness = 0.42; x.clearcoat = 0.18; });
   m.visible = m.castShadow = m.receiveShadow = true;
@@ -96,6 +96,8 @@ const views = {
   hero: { cam: [6, 38, 88], look: [0.6, 9.6, 0], room: 36.5, pouches: [{ at: [-3.4, 12, -2], turn: 0.16 }], drops: [{ at: [7.2, 8.5], spread: 3, share: 1 }, { at: [-6, 10], spread: 4.2, share: 0.14 }] },
   bowl: { cam: [-10, 46, 84], look: [0.4, 8.2, 2], room: 38, pouches: [{ at: [-5.4, 12, -6], turn: 0.24 }], bowl: [5.4, 8], drops: [{ at: [5.4, 8], spread: 5.6, share: 1, bowl: true }, { at: [-7, 11.5], spread: 3.6, share: 0.12 }] },
   flat: { cam: [0, 100, 0.01], look: [0, 0, 0], room: 40, pouches: [{ at: [-5, 2.3, 1], lie: 0.2 }], drops: [{ at: [9.6, -2], spread: 5.4, share: 0.95 }, { at: [6, 12], spread: 4.4, share: 0.35 }] },
+  // A close-up from above, for the pouch window and the last photo of snacks we have no real photo of.
+  close: { cam: [0, 70, 16], look: [0, 3, 0], room: 13, pouches: [], drops: [{ at: [0, 0], spread: 11, share: 1.6 }] },
   pair: { cam: [0, 22, 92], look: [0, 10.2, 0], room: 38, pouches: [{ at: [-8, 12, 1], turn: 0.2 }, { at: [8.4, 12, -4], turn: -0.22, back: true }], drops: [{ at: [2.4, 10], spread: 4.6, share: 0.4 }] },
 };
 const HEAP = 560; // cubic centimetres of snack in a full heap
@@ -105,8 +107,9 @@ window.shoot = async (id, view, { size = 1200, samples = 320 } = {}) => {
   seed = 11 + products.indexOf(p) * 97 + view.length * 13;
   const scene = new THREE.Scene();
   scene.environment = env;
-  const tone = new THREE.Color(p.bg);
-  scene.add(paper(tone.clone().multiplyScalar(0.62))); // comes out as the page's own colour under these lights
+  // Paper that comes out as the page's own colour under these lights. Light colours need more of a push.
+  const tone = new THREE.Color(p.bg), push = 0.62 + 0.24 * (0.21 * tone.r + 0.72 * tone.g + 0.07 * tone.b);
+  scene.add(paper(view === 'close' ? '#5a3210' : tone.clone().multiplyScalar(push)));
 
   /* physics */
   const world = new RAPIER.World({ x: 0, y: -240, z: 0 });
@@ -166,7 +169,8 @@ window.shoot = async (id, view, { size = 1200, samples = 320 } = {}) => {
 
   /* camera and light: many slightly different exposures, averaged into one, give soft shadows, contact shadow and lens blur */
   const cam = new THREE.PerspectiveCamera(24, 1, 5, 500), at = new THREE.Vector3(...v.look), from = new THREE.Vector3(...v.cam);
-  if (view === 'flat') cam.up.set(0, 0, -1);
+  const above = v.cam[1] > 60;
+  if (above) cam.up.set(0, 0, -1);
   cam.fov = (2 * Math.atan(v.room / 2 / from.distanceTo(at)) * 180) / Math.PI;
   const light = new THREE.DirectionalLight('#fff', 1);
   light.castShadow = true;
@@ -180,7 +184,7 @@ window.shoot = async (id, view, { size = 1200, samples = 320 } = {}) => {
   const add = new THREE.ShaderMaterial({ uniforms: { t: { value: one.texture }, k: { value: 1 / samples } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'uniform sampler2D t;uniform float k;varying vec2 u;void main(){gl_FragColor=vec4(texture2D(t,u).rgb*k,1.);}', blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, depthTest: false });
   renderer.autoClear = false;
   renderer.setRenderTarget(sum); renderer.setClearColor(0, 1); renderer.clear();
-  const right = new THREE.Vector3(), up = new THREE.Vector3(), dir = new THREE.Vector3(), key = view === 'flat' ? new THREE.Vector3(-0.75, 0.8, -0.55).normalize() : new THREE.Vector3(-0.62, 0.72, 0.55).normalize();
+  const right = new THREE.Vector3(), up = new THREE.Vector3(), dir = new THREE.Vector3(), key = above ? new THREE.Vector3(-0.75, 0.8, -0.55).normalize() : new THREE.Vector3(-0.62, 0.72, 0.55).normalize();
   const side = new THREE.Vector3().crossVectors(key, new THREE.Vector3(0, 1, 0)).normalize(), rise = new THREE.Vector3().crossVectors(side, key);
   cam.position.copy(from); cam.lookAt(at); cam.updateMatrixWorld();
   right.setFromMatrixColumn(cam.matrixWorld, 0); up.setFromMatrixColumn(cam.matrixWorld, 1);
