@@ -1,98 +1,94 @@
-import gsap from 'gsap';
-import Lenis from 'lenis';
-import { setupCart, setupMenu } from './shop.js';
-import { createScene } from './scene.js';
+// The home page: the opening screen with its 3D pouch, and the shop filters.
+import { products } from './config.js';
+import { picked, packOf } from './views.js';
+import { setupShop } from './shop.js';
 import { healImages } from './load.js';
 
 healImages();
+const { refresh } = setupShop();
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, root = document.documentElement;
 
-const $ = (s) => document.querySelector(s);
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* ---------- opening screen: tap a pouch on the counter to meet that snack ---------- */
+const hero = $('.hero'), box = $('#window'), flat = $('#flat'), words = $('#picked'), row = $('#line-up'), tap = $('#tap');
+let view = 'brand', stage = null;
 
-const still = { onOpen: () => lenis?.stop(), onClose: () => lenis?.start() }; // no page scrolling behind the cart or menu
-setupCart(still);
-setupMenu(still);
-
-/* ---------- 3D stage ---------- */
-let scene = null;
-const linked = [...document.querySelectorAll('[data-stop]')].findIndex((s) => s.id && '#' + s.id === location.hash);
-function showPhotos() { // plain photos instead of 3D
-  const y = scrollY, over = y > cover.from - innerHeight && y < cover.to + innerHeight;
-  const here = scene && y > innerHeight && (over ? $('#counter') : stops[Math.min(stops.length - 2, Math.round(storyTime(along(y))))]);
-  const was = here && here.getBoundingClientRect().top;
-  scene = null;
-  document.documentElement.classList.add('no-3d');
-  if (here) over ? scrollBy(0, here.getBoundingClientRect().top - was) : here.scrollIntoView(); // the page just got shorter: stay in the same place
-  document.querySelectorAll('.copy').forEach((c) => (c.style.opacity = ''));
+// Until the 3D is here, or where it cannot run, a plain picture stands in its place.
+function plain() {
+  const p = products.find((q) => q.id === view);
+  if (!p || root.classList.contains('live')) return;
+  flat.removeAttribute('srcset');
+  flat.src = packOf(p, 460);
+  flat.alt = `${p.name} pouch`;
 }
-try { scene = createScene($('#stage'), { calm, start: Math.max(0, linked), onLost: showPhotos }); }
-catch (err) { console.warn('3D is not available, showing photos.', err); showPhotos(); }
+function pick(id, still) {
+  if (id === view) return stage?.pop();
+  const p = products.find((q) => q.id === id), b = $(`[data-view="${id}"]`);
+  view = id;
+  hero.style.setProperty('--bg', p.bg);
+  hero.style.setProperty('--ink', p.ink);
+  $('meta[name=theme-color]').content = p.bg;
+  words.innerHTML = picked(p);
+  refresh();
+  hero.classList.add('met');
+  tap.hidden = true;
+  for (const x of $$('[data-view]')) x.setAttribute('aria-pressed', x === b);
+  row.scrollTo({ left: b.offsetLeft - (row.clientWidth - b.offsetWidth) / 2, behavior: calm || still ? 'auto' : 'smooth' });
+  if (!calm && !still) [...words.children].forEach((el, i) => el.animate?.([{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: (stage ? 280 : 60) + i * 70, easing: 'cubic-bezier(.2, .8, .2, 1)', fill: 'backwards' }));
+  plain();
+  stage?.show(id);
+}
+row.addEventListener('click', (e) => { const b = e.target.closest('[data-view]'); if (b) pick(b.dataset.view); });
+tap.addEventListener('click', () => {
+  tap.hidden = true;
+  if (stage) stage.pop();
+  else flat.animate?.([{ scale: 1 }, { scale: 0.92, offset: 0.4 }, { scale: 1.08, offset: 0.6 }, { scale: 1 }], 500);
+});
+if (products.some((p) => `#${p.id}` === location.hash)) pick(location.hash.slice(1), true); // a link to one snack
 
-if (import.meta.env.DEV) window.__stage = scene; // for testing from the console
-
-// Once the 3D has what it needs, fetch the shop photos ahead of time, a few at a time.
-scene?.whenIdle(async () => {
-  for (const img of document.querySelectorAll('#grid img')) {
-    img.loading = 'eager';
-    if (!img.complete) await Promise.race([new Promise((ok) => img.addEventListener('load', ok, { once: true })), new Promise((ok) => setTimeout(ok, 1500))]);
+/* ---------- 3D ---------- */
+// It is the heaviest part, so it loads on its own: the shop, search and cart never wait for it.
+async function loadStage(tries = 0) {
+  try { return await import('./scene.js'); } catch (err) {
+    if (tries === 4) throw err;
+    await new Promise((go) => setTimeout(go, 1000 * 2 ** tries));
+    return loadStage(tries + 1);
   }
-});
-
-/* ---------- scrolling ---------- */
-const lenis = calm ? null : new Lenis({ lerp: 0.1, anchors: true });
-const stops = [...document.querySelectorAll('[data-stop]')];
-const copies = stops.map((s) => s.querySelector('.copy'));
-let anchors = [];
-// The shop, ordering and family sections hide the stage from `from` to `to`. The story waits while they do.
-const cover = { from: Infinity, to: Infinity, shopEnd: Infinity };
-const along = (y) => (y < cover.from ? y : y < cover.to ? cover.from : y - (cover.to - cover.from));
-const nav = $('.strip'), headline = $('h1 span:last-child'), intro = $('.hero .lead');
-const measure = () => {
-  // The stage keeps its height while a phone's address bar slides, so the story does not jump.
-  const vh = $('#stage').clientHeight || innerHeight, y = scrollY;
-  const box = $('#counter').getBoundingClientRect();
-  cover.from = box.top + y;
-  cover.to = Math.max(cover.from, box.bottom + y - vh);
-  cover.shopEnd = $('#shop').getBoundingClientRect().bottom + y;
-  const spots = stops.map((s, i) => {
-    const r = s.getBoundingClientRect(), top = r.top + y;
-    return i === 0 ? 0 : i === stops.length - 1 ? top : top + (r.height - vh) / 2;
-  });
-  anchors = spots.map(along);
-  const ceiling = nav.getBoundingClientRect().bottom + 6;
-  scene?.fit(stops.map((s, i) => {
-    if (i === 0) return [headline.getBoundingClientRect().bottom + y, intro.getBoundingClientRect().top + y - 6];
-    return copies[i] && [ceiling, copies[i].getBoundingClientRect().top + y - spots[i] - 6];
-  }));
-};
-const clamp = gsap.utils.clamp(0, 1);
-// Scroll position -> story time: one whole number per stop, in page order.
-function storyTime(y) {
-  let i = 0;
-  while (i < anchors.length - 2 && y >= anchors[i + 1]) i++;
-  const u = clamp((y - anchors[i]) / (anchors[i + 1] - anchors[i]));
-  return i + (i < 2 ? u : clamp((u - 0.1) / 0.8)); // rest a little on each product
 }
-new ResizeObserver(measure).observe(document.body);
-addEventListener('resize', measure);
-document.fonts?.ready.then(measure);
-measure();
-// The page has only now got its full height, so go to the linked section again.
-if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+let seen = true, running = false;
+function frame(ms) {
+  running = seen && !!stage;
+  if (!running) return;
+  stage.render(ms / 1000);
+  requestAnimationFrame(frame);
+}
+const run = () => { if (!running) { running = true; requestAnimationFrame(frame); } };
+const fit = () => { const c = $('#stage').getBoundingClientRect(), b = box.getBoundingClientRect(); stage?.fit({ x: b.left - c.left, y: b.top - c.top, w: b.width, h: b.height }); };
+loadStage().then(({ createStage }) => {
+  stage = createStage($('#stage'), {
+    calm, view, handle: box,
+    onReady: () => root.classList.add('live'),
+    onLost: () => { stage = null; root.classList.remove('live'); plain(); },
+  });
+  if (import.meta.env.DEV) window.__stage = stage; // for testing from the console
+  stage.here.then(() => setTimeout(() => { if (view === 'brand') stage?.pop(); }, 250)); // the first bang
+  fit();
+  new ResizeObserver(fit).observe(hero);
+  new ResizeObserver(fit).observe(box);
+  new IntersectionObserver((all) => { seen = all.at(-1).isIntersecting; stage?.hold(!seen); if (seen) run(); }).observe(hero);
+  run();
+}).catch((err) => { console.warn('3D is not available, showing photos.', err); stage = null; });
 
-gsap.ticker.lagSmoothing(0);
-gsap.ticker.add((time) => {
-  lenis?.raf(time * 1000);
-  if (!scene) return;
-  const at = scrollY, y = along(at);
-  copies.forEach((c, i) => { if (!c) return; const d = (y - anchors[i]) / innerHeight; c.style.opacity = d > 0 ? 1 - clamp((d - 0.2) / 0.25) : 1 - clamp((-d - 0.35) / 0.25); });
-  scene.hold(at > cover.from - innerHeight && at < cover.shopEnd - innerHeight); // shop photos first
-  if (at < cover.from || at > cover.to) scene.render(storyTime(y), time); // nothing to draw while the stage is hidden
-});
+// Scrolling away sets the pouch off once more.
+let armed = true;
+addEventListener('scroll', () => {
+  const k = scrollY / hero.offsetHeight;
+  if (armed && k > 0.1 && k < 0.7) { armed = false; stage?.pop(); } else if (k < 0.02) armed = true;
+}, { passive: true });
 
 /* ---------- shop filters ---------- */
-const chips = [...document.querySelectorAll('[data-show]')];
-chips.forEach((chip) => chip.addEventListener('click', () => {
-  chips.forEach((c) => c.setAttribute('aria-pressed', c === chip));
-  document.querySelectorAll('#grid [data-kind]').forEach((li) => (li.hidden = !!chip.dataset.show && li.dataset.kind !== chip.dataset.show));
-}));
+const chips = $$('[data-show]');
+for (const chip of chips) chip.addEventListener('click', () => {
+  for (const c of chips) c.setAttribute('aria-pressed', c === chip);
+  for (const li of $$('#grid [data-kind]')) li.hidden = !!chip.dataset.show && li.dataset.kind !== chip.dataset.show;
+});

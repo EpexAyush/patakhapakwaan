@@ -1,11 +1,10 @@
 // One snack's own page: photos, price, cart and details. The HTML comes from views.js.
 import { healImages } from './load.js';
-import { setupCart, setupMenu } from './shop.js';
+import { setupShop } from './shop.js';
 
 healImages();
-setupMenu();
-const cart = setupCart(), $ = (s) => document.querySelector(s);
-$('#now').addEventListener('click', () => { cart.add($('#product').dataset.id); cart.open(); });
+setupShop();
+const $ = (s) => document.querySelector(s);
 
 // Photos: swipe or use the arrow keys, or pick one below.
 const photos = $('#photos'), thumbs = [...document.querySelectorAll('.thumbs button')];
@@ -21,9 +20,9 @@ photos.addEventListener('keydown', (e) => {
 let width = photos.clientWidth;
 addEventListener('resize', () => { if (photos.clientWidth !== width) { width = photos.clientWidth; go(shown); } }); // same photo after turning the phone
 
-// Phones: a small bar keeps the price and button in reach once they scroll away.
-new IntersectionObserver(([e]) => {
-  const on = !e.isIntersecting && e.boundingClientRect.top < 0;
+// Phones: a bar above the bottom tabs holds the buttons whenever the page's own ones are out of sight.
+new IntersectionObserver((all) => {
+  const on = all.at(-1).intersectionRatio < 0.95;
   $('#quick').classList.toggle('on', on);
   $('#quick').inert = !on;
-}).observe($('#act'));
+}, { rootMargin: '0px 0px -64px', threshold: [0, 0.95] }).observe($('#act'));

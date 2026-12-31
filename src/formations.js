@@ -7,6 +7,14 @@ const step = (x, a, b) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))
 const clearLabel = ({ x, y, z }) => 1 - step(z, 0.1, 0.35) * (1 - step(Math.abs(x), 0.4, 0.62)) * (1 - step(Math.abs(y), 0.7, 0.9));
 
 export const formations = {
+  // A loose swirl circling the pouch.
+  swirl: { count: 52, lite: 36, place(o, { a, r, h, k, rot, spin: s }, time, spin) {
+    const at = a + time * (0.2 + r * 0.16) + spin, R = 0.66 + r * 0.46;
+    o.position.set(Math.cos(at) * R, h * 0.94 + Math.sin(at + k * 3) * 0.08, Math.sin(at) * R);
+    o.rotation.set(rot[0] + s[0] * time * 0.6, rot[1] + s[1] * time * 0.6, rot[2] + s[2] * time * 0.4);
+    return (0.75 + k * 0.45) * clearLabel(o.position);
+  } },
+
   // Two flower-like rings turning against each other behind the pouch.
   mandala: { count: 24, lite: 24, place(o, { n }, time, spin) {
     const inner = n < 10, a = inner ? (n / 10) * TAU - time * 0.2 - spin : ((n - 10) / 14) * TAU + time * 0.14 + spin;

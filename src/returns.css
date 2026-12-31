@@ -1,6 +1,4 @@
 /* Returns page only. Shared colours, type, header and footer come from style.css. */
-html { scroll-behavior: smooth; }
-.returns section { min-height: 0; }
 .returns h1 { display: block; font-size: clamp(46px, min(8vw, 17vh), 128px); }
 .returns .lead { max-width: 38ch; }
 
@@ -17,15 +15,15 @@ html { scroll-behavior: smooth; }
 
 .returns .terms { background: var(--cream); padding-block: 40px 56px; }
 .terms article { display: grid; grid-template-columns: 1fr 1.5fr; gap: 12px 5vw; padding-block: 44px; }
-.terms article + article { border-top: 2px solid #ecd3a0; }
+.terms article + article { border-top: 2px solid var(--line); }
 .returns .terms h2 { font-size: clamp(34px, 3.7vw, 58px); line-height: 1; }
 .terms article div { display: grid; gap: 14px; max-width: 60ch; font-size: 19px; }
 
 .returns .help { background: var(--turmeric); padding-block: 80px 88px; display: grid; gap: 20px; scroll-margin-top: 40px; }
 .returns .help h2 { font-size: clamp(42px, 6.4vw, 96px); }
-.ways { display: flex; flex-wrap: wrap; gap: 24px 48px; margin-top: 12px; }
-.ways p { display: grid; justify-items: start; gap: 8px; }
-.ways span { font-weight: 600; }
+.reach { display: flex; flex-wrap: wrap; gap: 24px 48px; margin-top: 12px; }
+.reach p { display: grid; justify-items: start; gap: 8px; }
+.reach span { font-weight: 600; }
 
 @media (max-width: 760px) {
   .returns .top { grid-template-columns: 1fr; gap: 72px; padding-block: 124px 76px; }
@@ -34,6 +32,5 @@ html { scroll-behavior: smooth; }
   .facts dl { grid-template-columns: 1fr; gap: 26px; }
   .facts dd { max-width: none; }
   .terms article { grid-template-columns: 1fr; padding-block: 34px; }
-  .ways .pill { padding-inline: 28px; }
+  .reach .pill { padding-inline: 28px; }
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

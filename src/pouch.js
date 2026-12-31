@@ -44,10 +44,12 @@ function pouchGeometry({ aspect, edges }) {
   return g;
 }
 
-// Pouches for the newer snacks share one body. Their pictures load only when they are about to appear.
-let body;
-export const createPack = (id) => pouch(body ??= pouchGeometry(shapes.chuda), `/assets/packs/${id}`);
-export const createPouch = (name) => pouch(pouchGeometry(shapes[name]), `/assets/${name === 'chuda' ? 'chivda-pouch' : name}`);
+// The first three pouches were traced from their own photos. The newer snacks share one body.
+const bodies = {};
+export function createPouch(name) {
+  const shape = name in shapes ? name : 'chuda';
+  return pouch(bodies[shape] ??= pouchGeometry(shapes[shape]), `/assets/${name === 'chuda' ? 'chivda-pouch' : shape === name ? name : `packs/${name}`}`);
+}
 
 function pouch(geometry, path) {
   const maps = [0, 1].map(() => { const map = new THREE.Texture(); map.colorSpace = THREE.SRGBColorSpace; return map; });

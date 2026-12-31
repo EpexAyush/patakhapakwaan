@@ -5,54 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <!-- head -->
   <meta name="theme-color" content="#f8ae2b">
-  <link rel="preload" as="fetch" href="/assets/classic-front.webp" crossorigin="anonymous" fetchpriority="high">
-  <link rel="preload" as="fetch" href="/hdri/studio_small_09.hdr" crossorigin="anonymous">
+  <link rel="preload" as="fetch" href="/hdri/studio_small_09.hdr" crossorigin="anonymous" fetchpriority="low">
   <link rel="stylesheet" href="/src/style.css">
 </head>
 <body class="front">
-  <canvas id="stage" aria-hidden="true"></canvas>
-
   <!-- header -->
 
   <main id="content">
-    <section id="top" class="hero" data-stop>
-      <h1><span>Taste ka Patakha,</span> <span>Har Bite Mein Mazaa!</span></h1>
-      <img class="flat" loading="lazy" src="/assets/classic-cut.webp" alt="Patakha Pakwaan 250 g pouch">
-      <p class="lead">Namkeen, mithai and crunchy mixes that go off with flavour.</p>
-      <p class="act"><a class="pill" href="#shop">Shop all snacks</a></p>
+    <!-- hero -->
+
+    <section id="shop" class="shop">
+      <h2>Pick your snacks</h2>
+      <div class="filters" role="group" aria-label="Show"><!-- filters --></div>
+      <ul id="grid" class="grid"><!-- grid --></ul>
     </section>
 
-    <div class="burst" data-stop aria-hidden="true"></div>
+    <!-- ordering -->
 
-    <!-- The shop slides over the 3D stage, then the show carries on below it. -->
-    <div class="counter" id="counter">
-      <section id="shop" class="shop">
-        <div class="shop-top">
-          <h2>Pick your snacks</h2>
-          <div class="filters" role="group" aria-label="Show"><!-- filters --></div>
-        </div>
-        <ul id="grid" class="grid"><!-- grid --></ul>
-      </section>
-
-      <!-- ordering -->
-
-      <section class="family">
-        <img loading="lazy" src="/assets/founder-mother.webp" alt="Dr. Anish Kumar Dubey smiling with his mother, her arm around his shoulders" width="1120" height="960">
-        <div>
-          <h2>It started with his mother's cooking</h2>
-          <blockquote>"If this taste brings me so much joy, why should I keep it to myself?"</blockquote>
-          <p>Dr. Anish Kumar Dubey, MBBS, founder</p>
-          <p><a class="pill" href="/about.html">Read our story</a></p>
-        </div>
-      </section>
-    </div>
-
-    <!-- story -->
-    <section id="finale" class="finale" data-stop>
-      <div class="copy">
-        <h2>Now pick yours</h2>
-        <p class="lead">You have met all sixteen. Which pouch are you opening first?</p>
-        <p><a class="pill" href="#shop">Back to the shop</a></p>
+    <section class="family">
+      <img loading="lazy" src="/assets/founder-mother.webp" alt="Dr. Anish Kumar Dubey smiling with his mother, her arm around his shoulders" width="1120" height="960">
+      <div>
+        <h2>It started with his mother's cooking</h2>
+        <blockquote>"If this taste brings me so much joy, why should I keep it to myself?"</blockquote>
+        <p>Dr. Anish Kumar Dubey, MBBS, founder</p>
+        <p><a class="pill" href="/about.html">Read our story</a></p>
       </div>
     </section>
   </main>

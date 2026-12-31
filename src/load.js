@@ -1,5 +1,5 @@
 // Loading that survives weak mobile networks: anything that fails is tried again until it arrives,
-// and the 3D pictures nearest to where the visitor is scrolling come first.
+// and the pictures for the pouch on screen come first.
 const pause = (n) => new Promise((go) => {
   const done = () => { clearTimeout(timer); removeEventListener('online', done); go(); };
   const timer = setTimeout(done, Math.min(8000, 500 * 2 ** n));
@@ -27,18 +27,12 @@ export async function unpack(blob) {
   return img;
 }
 
-export function createQueue(start) {
+export function createQueue() {
   const waiting = [];
-  let busy = 0, held = false, idle = null, now = start, lanes = 2; // the opening pouch gets the whole connection to itself first
-  // How soon a picture is needed: pictures ahead of the visitor beat the ones already passed.
-  const wait = (job) => Math.min(...job.stops.map((s) => (s >= now ? s - now : (now - s) * 1.5)));
+  let busy = 0, held = false, now = null, lanes = 2; // the opening pouch gets the whole connection to itself first
   function next() {
-    if (held) return;
-    if (!busy && !waiting.length && lanes > 2) { idle?.(); idle = null; }
-    while (busy < lanes && waiting.length) {
-      let best = 0;
-      for (let i = 1; i < waiting.length; i++) if (wait(waiting[i]) < wait(waiting[best])) best = i;
-      const job = waiting.splice(best, 1)[0];
+    while (!held && busy < lanes && waiting.length) {
+      const job = waiting.splice(Math.max(0, waiting.findIndex((j) => j.view === now)), 1)[0]; // what is on screen comes first
       busy++;
       const free = () => { busy--; next(); };
       // A failed picture gives its lane to others while it waits to try again.
@@ -46,12 +40,11 @@ export function createQueue(start) {
     }
   }
   return {
-    picture: (url, stops) => new Promise((done) => { waiting.push({ url, stops, done, tries: 0 }); queueMicrotask(next); }),
-    at(t) { now = t; },
+    picture: (url, view) => new Promise((done) => { waiting.push({ url, view, done, tries: 0 }); queueMicrotask(next); }),
+    first(view) { now = view; next(); },
     open() { lanes = 6; next(); },
     // Pauses 3D downloads while the shop is on screen, so its photos get the whole connection.
     hold(on) { if (on !== held) { held = on; next(); } },
-    whenIdle(run) { idle = run; next(); },
   };
 }
 

@@ -80,7 +80,7 @@ export function sitemap() {
   const entry = (path, pictures = []) => `  <url><loc>${SITE}${path}</loc>${pictures.map((x) => `<image:image><image:loc>${SITE}${x}</image:loc></image:image>`).join('')}</url>`;
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-${[entry('/', ['/assets/share/home.jpg']), ...products.map((p) => entry(pageOf(p), [...SHOTS.map(([shot]) => photoOf(p, shot)), ...(p.show ? [`/assets/products/${p.id}.webp`] : [])])),
+${[entry('/', ['/assets/share/home.jpg']), ...products.map((p) => entry(pageOf(p), [...SHOTS.map(([shot]) => photoOf(p, shot)), ...(p.pack ? [`/assets/products/${p.id}.webp`] : [])])),
     entry('/about.html', ['/assets/founder.webp', '/assets/cofounder.webp', '/assets/founder-mother.webp']), entry('/returns.html')].join('\n')}
 </urlset>
 `;

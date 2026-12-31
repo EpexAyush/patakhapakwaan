@@ -1,6 +1,5 @@
 /* Snack pages only. Shared colours, type, cart and cards come from style.css. */
 html { background: var(--cream); }
-.snack-page section { min-height: 0; }
 .product { display: grid; grid-template-columns: clamp(300px, min(48vw, 100vh - 280px), 760px) minmax(0, 640px); gap: 14px 5vw; align-items: start; background: var(--cream); padding-block: 112px 72px; }
 
 .trail { grid-column: 1 / -1; display: flex; flex-wrap: wrap; font-weight: 600; font-size: 16px; }
@@ -33,8 +32,8 @@ html { background: var(--cream); }
 .act .step button { border-color: transparent; }
 .line-pill { background: none; color: var(--maroon); box-shadow: inset 0 0 0 2px var(--maroon); }
 
-.folds { margin-top: 12px; border-bottom: 2px solid #ecd3a0; }
-.folds details { border-top: 2px solid #ecd3a0; }
+.folds { margin-top: 12px; border-bottom: 2px solid var(--line); }
+.folds details { border-top: 2px solid var(--line); }
 .folds summary { display: flex; justify-content: space-between; align-items: center; min-height: 60px; padding-top: 4px; font: 700 23px/1.2 var(--display); cursor: pointer; list-style: none; }
 .folds summary::-webkit-details-marker { display: none; }
 .folds summary::after { content: '+'; font-size: 32px; line-height: 1; }
@@ -42,7 +41,7 @@ html { background: var(--cream); }
 .folds summary:hover { color: var(--chilli); }
 .folds details > div { display: grid; gap: 12px; padding-bottom: 22px; max-width: 56ch; }
 .parts { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.parts li { padding: 5px 16px 1px; border-radius: 99px; background: #ffdf9e; font: 700 19px/1.5 var(--display); }
+.parts li { padding: 5px 16px 1px; border-radius: 99px; background: var(--honey); font: 700 19px/1.5 var(--display); }
 
 .more { background: var(--cream); padding-block: 0 80px; display: grid; gap: 28px; }
 .more h2 { font-size: clamp(42px, 6vw, 88px); }
@@ -51,9 +50,8 @@ html { background: var(--cream); }
 .quick { display: none; }
 
 @media (max-width: 900px) and (max-aspect-ratio: 1/1) {
-  .product { grid-template-columns: 1fr; gap: 14px; padding-block: 92px 48px; }
-  .look { position: static; }
-  .look { gap: 12px; }
+  .product { grid-template-columns: 1fr; gap: 12px; padding-block: 84px 48px; }
+  .look { position: static; gap: 12px; }
   .frame { border-radius: 24px; }
   .thumbs { gap: 8px; }
   .thumbs button { flex-basis: 64px; border-radius: 14px; }
@@ -62,11 +60,13 @@ html { background: var(--cream); }
   .info .act .cta, .info .act .pill { flex-basis: 120px; }
   .info .act .pill { padding-inline: 12px; font-size: 19px; }
   .more .grid { grid-template-columns: 1fr 1fr; }
-  .quick { position: fixed; z-index: 4; inset: auto 0 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px var(--gut) max(10px, env(safe-area-inset-bottom)); background: var(--cream); border-top: 2px solid #ecd3a0; transform: translateY(105%); visibility: hidden; transition: transform .3s cubic-bezier(.2, .8, .2, 1), visibility .3s; }
+  .quick { position: fixed; z-index: 4; inset: auto 0 var(--tabs); display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 9px var(--gut); background: var(--cream); border-top: 2px solid var(--line); transform: translateY(105%); visibility: hidden; transition: transform .3s cubic-bezier(.2, .8, .2, 1), visibility .3s; }
   .quick.on { transform: none; visibility: visible; }
-  .quick b { display: block; font: 700 20px/1.1 var(--display); }
-  .quick .cta { flex: none; }
-  .snack-page footer { padding-bottom: 130px; }
+  .quick .cta { display: grid; }
+  .quick .pill { min-height: 50px; padding-inline: 10px; }
+  .quick .step { min-height: 50px; padding-inline: 4px; border: 2px solid var(--maroon); border-radius: 99px; }
+  .quick .step button { width: 42px; height: 42px; border-color: transparent; }
+  .snack-page footer { padding-bottom: calc(110px + var(--tabs)); }
 }
 /* Phones on their side */
 @media (min-aspect-ratio: 1/1) and (max-height: 620px) {

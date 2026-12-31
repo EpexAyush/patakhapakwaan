@@ -1,6 +1,5 @@
 import { healImages } from './load.js';
-import { setupCart, setupMenu } from './shop.js';
+import { setupShop } from './shop.js';
 
 healImages();
-setupCart();
-setupMenu();
+setupShop();
