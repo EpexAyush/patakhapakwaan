@@ -1,5 +1,5 @@
 // What search engines and link previews read about each page.
-import { products, slug } from './config.js';
+import { people, products, slug } from './config.js';
 import { pageOf, photoOf, closeUpOf, isSoon, ready, coming, named, SHOTS } from './views.js';
 
 export const SITE = 'https://patakhapakwaan.vercel.app'; // change this if the site moves to its own domain
@@ -10,8 +10,7 @@ const business = {
   logo: `${SITE}/assets/icon-512.png`, image: `${SITE}/assets/share/home.jpg`, slogan: 'Taste ka Patakha, Har Bite Mein Mazaa!',
   telephone: '+919691734301', email: 'Patakhapakwaan@gmail.com',
   address: { '@type': 'PostalAddress', addressLocality: 'Dindori', addressRegion: 'Madhya Pradesh', addressCountry: 'IN' },
-  founder: [['Dr. Anish Kumar Dubey', 'Founder and Managing Director'], ['CA Ravi Jain', 'Co-Founder and CFO'], ['Ayush Kumar', 'Co-Founder and COO']]
-    .map(([name, jobTitle]) => ({ '@type': 'Person', name, jobTitle })),
+  founder: people.map((p) => ({ '@type': 'Person', name: p.name, jobTitle: p.role, sameAs: [p.linkedin, p.instagram].filter(Boolean) })),
 };
 const crumbs = (...steps) => ({
   '@type': 'BreadcrumbList',
@@ -82,7 +81,7 @@ export function sitemap() {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${[entry('/', ['/assets/share/home.jpg']), ...products.map((p) => entry(pageOf(p), [...SHOTS.map(([shot]) => photoOf(p, shot)), closeUpOf(p)])),
-    entry('/about.html', ['/assets/founder.webp', '/assets/cofounder.webp', '/assets/ayush-kumar.webp', '/assets/founder-mother.webp']), entry('/returns.html')].join('\n')}
+    entry('/about.html', [...people.map((p) => `/assets/${p.photo}.webp`), '/assets/founder-mother.webp']), entry('/returns.html')].join('\n')}
 </urlset>
 `;
 }

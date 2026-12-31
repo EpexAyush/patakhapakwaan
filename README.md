@@ -15,7 +15,8 @@
 | Search box, contact panel, menu and cart | how they work in `src/shop.js`, words in `src/views.js` |
 | Product photos on the snack pages and in the shop | `studio/studio.js`, then `npm run photos` (needs Chrome; add `-- saloni` to retake just that one), then `npm run assets` |
 | About page, founder story | `about.html`, `src/about.css` |
-| Photos of the people on the story page | `founder.jpg`, `cofounder.webp`, `ayush-kumar.jpg`, `founder-mother.jpg` in `brand-source/`, then `node scripts/prepare-assets.mjs` |
+| People on the story page: names, titles, LinkedIn and Instagram | `people` in `src/config.js` |
+| Their photos | `founder.jpg`, `cofounder.webp`, `ayush-kumar.jpg`, `founder-mother.jpg` in `brand-source/`, then `node scripts/prepare-assets.mjs` |
 | Return and refund terms | `returns.html` |
 | Header, menu, footer, phone, email, address | `src/views.js`, look in `src/shell.css` (contact also in `returns.html` and `src/seo.js`) |
 | Google titles, descriptions, sitemap, site address | `src/seo.js` |

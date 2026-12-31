@@ -11,6 +11,16 @@ export const shop = {
   fssai: '',
 };
 
+// The people on the story page. photo: a file in public/assets. linkedin / instagram: leave one out and its button goes away.
+export const people = [
+  { name: 'Dr. Anish Kumar Dubey', after: 'MBBS', role: 'Founder and Managing Director', photo: 'founder', size: [800, 1000],
+    linkedin: 'https://www.linkedin.com/in/dr-anish-kumar-dubey-a5263382/', instagram: 'https://www.instagram.com/dr.anish_kumar_dubey/' },
+  { name: 'CA Ravi Jain', role: 'Co-Founder and CFO', photo: 'cofounder', size: [440, 550],
+    linkedin: 'https://www.linkedin.com/in/ca-ravi-jain-243a451b3/', instagram: 'https://www.instagram.com/ca_ravi_jain/' },
+  { name: 'Ayush Kumar', after: 'IIT Patna', role: 'Co-Founder and COO', photo: 'ayush-kumar', size: [720, 900],
+    linkedin: 'https://www.linkedin.com/in/ayushxiitp/', instagram: 'https://www.instagram.com/ayush_iitp/' },
+];
+
 // price: rupees. While it is null the snack is not on sale: the site says "Launching soon" and offers "Notify me".
 // weight: '' hides it.
 // kind: which filter it sits under in the shop (see kinds below).
